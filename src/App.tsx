@@ -3,6 +3,10 @@ import { Search, Sparkles, BookOpen, Calendar, ArrowRight, BookMarked, HelpCircl
 import { motion } from 'motion/react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import Ring3D from './components/three/Ring3D';
+import RobotGuide from './components/robot/RobotGuide';
+import SpaceJourney from './components/space/SpaceJourney';
+import StationHub from './components/space/StationHub';
 import HomeBanners from './components/HomeBanners';
 import IntroVideo from './components/IntroVideo';
 import Features from './components/Features';
@@ -147,6 +151,21 @@ export default function App() {
 
   // 1. Sync data real-time with Firestore & Local Offline Storage Simulation
   useEffect(() => {
+    // 1b. Live Sync từ Supabase CMS (/api/content — cập nhật từ /admin & Bot Telegram @Aiuni_edu_vn_bot)
+    fetch('/api/content')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !data.configured) return;
+        if (Array.isArray(data.articles) && data.articles.length > 0) {
+          setBlogs((prev) => {
+            const seen = new Set(data.articles.map((a: BlogPost) => a.slug || a.id));
+            const rest = prev.filter((b) => !seen.has(b.slug || b.id));
+            return [...data.articles, ...rest];
+          });
+        }
+      })
+      .catch(() => { /* giữ dữ liệu mặc định khi chạy offline */ });
+
     const unsubBlogs = onSnapshot(collection(db, 'blogs'), (snap) => {
       if (!snap.empty) {
         const posts: BlogPost[] = [];
@@ -473,7 +492,9 @@ export default function App() {
   ];
 
   return (
-    <div id="aiuni-app" className="min-h-screen bg-[#F9FAFB] font-sans antialiased text-[#1F2937] selection:bg-blue-105 selection:text-blue-900">
+    <div id="aiuni-app" className="v4-dark min-h-screen font-sans antialiased text-[#1F2937] selection:bg-blue-105 selection:text-blue-900">
+      {/* Nền vũ trụ + hành trình mở đầu */}
+      <SpaceJourney />
       
       {/* Navigation Header */}
       <Header
@@ -487,20 +508,6 @@ export default function App() {
         onLogout={() => signOut(auth)}
       />
 
-      {activeSection === 'home' && (
-        <>
-          <Hero
-            onExploreCourses={() => handleScrollNavigate('courses')}
-            onOpenAdvisor={() => setShowAdvisor(true)}
-            onOpenEnrollDefault={triggerDefaultEnroll}
-            dynamicTitle={heroTitle}
-            dynamicSubtitle={heroSubtitle}
-            onExplorePortfolio={() => handleScrollNavigate('portfolio')}
-          />
-          <HomeBanners />
-          <IntroVideo />
-        </>
-      )}
 
       {/* Floating active enrollment banner alert */}
       {justEnrolledTicket && (
@@ -516,73 +523,50 @@ export default function App() {
       )}
 
       {activeSection === 'home' && (
-        (() => {
-          const homeSectionsMap: { [key: string]: React.ReactNode } = {
-            features: <Features key="features" />,
-            about: (
-              <About 
-                key="about" 
-                dynamicTitle={aboutTitle} 
-                dynamicText={aboutText} 
-              />
-            ),
-            advisors: (
-              <div id="home-advisors" key="advisors" className="border-t border-gray-100">
-                <Advisors />
-              </div>
-            ),
-            partners: (
-              <div id="home-partners" key="partners" className="border-t border-gray-100">
-                <PartnersCollaborations />
-              </div>
-            ),
-            media: (
-              <div id="home-media" key="media" className="border-t border-gray-100">
-                <MediaMentions />
-              </div>
-            ),
-            testimonials: <Testimonials key="testimonials" />,
-          };
-
-          return (
-            <>
-              {sectionsOrder.map((sectionId) => homeSectionsMap[sectionId] || null)}
-            </>
-          );
-        })()
+        <StationHub
+          courses={coursesList}
+          blogs={blogs}
+          onNavigate={handleScrollNavigate}
+          onOpenCourse={(c) => setSelectedCourse(c)}
+          onOpenBlog={(b) => setSelectedBlogPost(b)}
+          onEnroll={triggerDefaultEnroll}
+          onAdvisor={() => setShowAdvisor(true)}
+        />
       )}
 
       {activeSection === 'portfolio' && (
-        <PortfolioSection />
+        <Ring3D key="ring-portfolio" mode="inner" pageLabel="Hồ sơ Năng lực"><PortfolioSection /></Ring3D>
       )}
 
       {activeSection === 'training' && (
+        <Ring3D key="ring-training" mode="inner" pageLabel="Đào tạo">
         <TrainingFields
           courses={coursesList}
           onSelectCourse={(course) => setSelectedCourse(course)}
           onEnroll={triggerEnroll}
         />
+        </Ring3D>
       )}
 
       {activeSection === 'ecosystem' && (
-        <ProductEcosystem />
+        <Ring3D key="ring-ecosystem" mode="inner" pageLabel="Hệ sinh thái AI"><ProductEcosystem /></Ring3D>
       )}
 
       {activeSection === 'advisors' && (
-        <Advisors />
+        <Ring3D key="ring-advisors" mode="inner" pageLabel="Cố vấn & Đội ngũ"><Advisors /></Ring3D>
       )}
 
       {activeSection === 'partners' && (
-        <PartnersCollaborations />
+        <Ring3D key="ring-partners" mode="inner" pageLabel="Đối tác & Hợp tác"><PartnersCollaborations /></Ring3D>
       )}
 
       {activeSection === 'media' && (
-        <MediaMentions />
+        <Ring3D key="ring-media" mode="inner" pageLabel="Truyền thông"><MediaMentions /></Ring3D>
       )}
 
       {/* Knowledge Base Blog articles section */}
       {activeSection === 'news' && (
-        <div className="space-y-4">
+        <Ring3D key="ring-news" mode="direct" pageLabel="Tin tức & Blog" labels={['Hoạt động & Sự kiện', 'Tin tức & Blog']}>
           <ActivityEvents />
           <section id="blog" className="py-20 bg-white border-t border-gray-150 scroll-mt-20 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -915,12 +899,12 @@ export default function App() {
 
         </div>
       </section>
-        </div>
+        </Ring3D>
       )}
 
       {/* Dynamic contact and admission support forms */}
       {activeSection === 'contact' && (
-        <ContactForm />
+        <Ring3D key="ring-contact" mode="inner" pageLabel="Liên hệ" labels={['Thông tin liên hệ', 'Gửi yêu cầu tư vấn']}><ContactForm /></Ring3D>
       )}
 
       {/* Admin system dashboard integrated with firebase */}
@@ -931,12 +915,10 @@ export default function App() {
       )}
 
       {/* CTA section panel */}
-      {activeSection === 'home' && (
-        <CTA onOpenEnrollDefault={triggerDefaultEnroll} />
-      )}
+
 
       {/* Bottom Legal Footer Coordinates */}
-      <Footer onNavigate={handleScrollNavigate} />
+      {activeSection !== 'home' && <Footer onNavigate={handleScrollNavigate} />}
 
       {/* Floating Admissions advisor indicator badge/bubble in lower-right corner */}
       {!showAdvisor && (
@@ -1058,6 +1040,8 @@ export default function App() {
         </div>
       )}
 
+      {/* Robot 3D hướng dẫn viên */}
+      {activeSection !== 'admin' && <RobotGuide />}
     </div>
   );
 }

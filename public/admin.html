@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Quản Trị Di Động · AIUNI.EDU.VN CMS</title>
+  <meta name="theme-color" content="#061028">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest-admin.json">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 1. MÀN HÌNH ĐĂNG NHẬP BẢO MẬT -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">AIUNI</div>
+      <h1>Quản Trị Di Động · AIUNI</h1>
+      <p>Đăng bài viết, báo chí, ảnh sự kiện và quản lý Leads trực tiếp từ điện thoại lên <strong>aiuni.edu.vn</strong> qua Supabase &amp; Bot Telegram.</p>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="admin-pass">Mật khẩu Quản trị (ADMIN_PASSWORD)</label>
+          <input type="password" id="admin-pass" placeholder="Nhập mật khẩu quản trị AIUNI..." autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="btn-login">🔓 Đăng nhập Quản trị</button>
+      </form>
+
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-ghost btn-full" id="btn-preview-mode">👁️ Xem thử giao diện (Chế độ Offline/Local)</button>
+        <a href="/" style="font-size:12.5px;color:var(--cyan);margin-top:4px;">← Quay lại Trạm Không Gian AIUNI</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GIAO DIỆN QUẢN TRỊ MOBILE PWA -->
+  <div id="app-shell" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-badge">AI</div>
+        <div>
+          <strong>AIUNI.EDU.VN · CMS</strong>
+          <small id="conn-status">SUPABASE LIVE</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="/" class="btn btn-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;">🛸 Xem Web</a>
+        <button type="button" id="btn-logout" class="btn btn-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div id="banner-demo" class="banner-demo">
+        ⚠️ <strong>Đang ở chế độ Xem thử Local:</strong> Để lưu bài viết &amp; upload ảnh thật lên Supabase, hãy cấu hình biến môi trường trên Netlify Dashboard rồi đăng nhập bằng <code>ADMIN_PASSWORD</code>.
+      </div>
+
+      <!-- KPI nhanh -->
+      <div class="kpi-strip">
+        <div class="kpi-box"><strong id="kpi-articles">0</strong><span>Bài viết</span></div>
+        <div class="kpi-box"><strong id="kpi-press">0</strong><span>Báo chí</span></div>
+        <div class="kpi-box"><strong id="kpi-gallery">0</strong><span>Ảnh sự kiện</span></div>
+        <div class="kpi-box"><strong id="kpi-leads">0</strong><span>Leads mới</span></div>
+      </div>
+
+      <!-- TAB 1: BÀI VIẾT -->
+      <section id="pane-articles" class="tab-pane active">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 id="art-form-title">📝 Đăng Bài Viết Mới AIUNI (30 giây)</h2>
+            <button type="button" class="btn btn-ghost" id="btn-art-reset" style="min-height:34px;padding:4px 10px;font-size:12px;">Làm mới</button>
+          </div>
+
+          <div class="field">
+            <label for="ai-notes">Bước 1 (Tùy chọn) · Gõ nhanh 2-3 ý hoặc đọc giọng nói để AI tự viết bài</label>
+            <textarea id="ai-notes" rows="3" placeholder="Ví dụ: Học viện AIUNI khai giảng khóa đào tạo 1.000 giảng viên GenAI tại Hà Nội, 100% học viên hoàn thành trợ lý AI tại lớp..."></textarea>
+            <button type="button" class="btn btn-ai btn-full" id="btn-ai-article" style="margin-top:8px;">✨ AI Tự Biên Tập Bài Viết Chuẩn AIUNI</button>
+          </div>
+
+          <form id="article-form">
+            <input type="hidden" id="art-id">
+            <div class="field">
+              <label for="art-title">Tiêu đề bài viết (*)</label>
+              <input id="art-title" type="text" required placeholder="Nhập tiêu đề bài viết...">
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="art-cat">Chuyên mục</label>
+                <select id="art-cat">
+                  <option value="xu-huong">Xu hướng Công nghệ</option>
+                  <option value="dao-tao">Đào tạo &amp; Chuyển đổi số</option>
+                  <option value="meo-ai">Mẹo Công nghệ</option>
+                  <option value="su-nghiep">Sự nghiệp &amp; AI</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="art-status">Trạng thái</label>
+                <select id="art-status">
+                  <option value="published">✅ Xuất bản ngay</option>
+                  <option value="draft">📝 Lưu bản nháp</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Ảnh bìa (Chọn trực tiếp từ Camera / Thư viện ảnh)</label>
+              <div class="photo-drop">
+                <img id="art-cover-preview" class="photo-preview" src="https://images.unsplash.com/photo-1677442136019-21780efad99a?q=80&w=600&auto=format&fit=crop" alt="Preview">
+                <div style="flex:1;min-width:0;">
+                  <input type="file" id="art-file" accept="image/*" style="display:none;">
+                  <button type="button" class="btn btn-ghost" id="btn-art-pick" style="min-height:38px;padding:6px 12px;font-size:12.5px;">📷 Chọn / Chụp ảnh</button>
+                  <input id="art-cover-url" type="text" placeholder="Hoặc dán link ảnh..." style="margin-top:8px;padding:8px 10px;font-size:12.5px;">
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="art-excerpt">Tóm tắt ngắn (1-2 câu)</label>
+              <textarea id="art-excerpt" rows="2" placeholder="Tóm tắt hiển thị trên thẻ bài viết..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="art-md">Nội dung bài viết (Hỗ trợ ### tiêu đề, - gạch đầu dòng, > trích dẫn)</label>
+              <textarea id="art-md" rows="7" placeholder="Nhập nội dung bài viết hoặc dùng nút AI ở trên..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="art-tags">Tags (cách nhau bởi dấu phẩy)</label>
+              <input id="art-tags" type="text" placeholder="AIUNI, Generative AI, Chuyển đổi số">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="btn-art-save">🚀 Lưu &amp; Đăng Lên aiuni.edu.vn</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>🤖 Kết Nối Bot Telegram Đăng Bài Tự Động</h2></div>
+          <div class="tg-box">
+            <div><strong>Webhook URL của AIUNI:</strong> <code>https://aiuni.edu.vn/api/telegram-webhook</code></div>
+            <div style="margin-top:6px;">• Gửi <strong>Ảnh + 2 dòng ghi chú</strong> cho Bot → AI tự viết bài + đẩy ảnh CDN → Bấm <strong>✅ Đăng ngay</strong> là bài hiện tức thì trên <strong>aiuni.edu.vn</strong>.</div>
+            <div>• Dán <strong>1 đường link báo chí</strong> cho Bot → AI tự trích xuất tiêu đề &amp; tóm tắt → Bấm duyệt 1 chạm thêm vào mục Báo chí.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>📚 Danh Sách Bài Viết</h2></div>
+          <div id="admin-articles-list" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BÁO CHÍ -->
+      <section id="pane-press" class="tab-pane">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>📰 Thêm Tin Báo Chí / Cổng TTĐT</h2>
+            <button type="button" class="btn btn-ghost" id="btn-press-reset" style="min-height:34px;padding:4px 10px;font-size:12px;">Làm mới</button>
+          </div>
+
+          <form id="press-form">
+            <input type="hidden" id="press-id">
+            <div class="field">
+              <label for="press-url">Đường link bài báo gốc (*)</label>
+              <input id="press-url" type="url" required placeholder="https://nhandan.vn/... hoặc https://mst.gov.vn/...">
+              <button type="button" class="btn btn-ai btn-full" id="btn-ai-press" style="margin-top:8px;">✨ AI Tự Đọc Link &amp; Điền Thông Tin</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="press-type">Phân loại nguồn</label>
+                <select id="press-type">
+                  <option value="press">📰 Báo chí Trung ương / Truyền hình</option>
+                  <option value="gov">🏛️ Cổng TTĐT Chính quyền / Bộ ngành</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="press-cat-slug">Nhóm chủ đề</label>
+                <select id="press-cat-slug">
+                  <option value="ai-first">Chiến lược AI-First &amp; Chuyển đổi số</option>
+                  <option value="binh-dan-hoc-vu">Bình dân học vụ số &amp; 1.000 GV</option>
+                  <option value="nen-tang">Nền tảng học tập &amp; Sách AI</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="press-source">Tên cơ quan báo chí (*)</label>
+                <input id="press-source" type="text" required placeholder="Ví dụ: Báo Nhân Dân">
+              </div>
+              <div class="field">
+                <label for="press-badge">Nhãn hiển thị</label>
+                <input id="press-badge" type="text" placeholder="📰 Báo Nhân Dân">
+              </div>
+            </div>
+            <div class="field">
+              <label for="press-title">Tiêu đề bài báo (*)</label>
+              <input id="press-title" type="text" required placeholder="Tiêu đề bài báo...">
+            </div>
+            <div class="field">
+              <label for="press-summary">Tóm tắt ngắn</label>
+              <textarea id="press-summary" rows="3" placeholder="Tóm tắt 2 câu nội dung bài báo..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">🚀 Thêm Vào Mục Báo Chí AIUNI</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>🗞️ Danh Sách Báo Chí – Truyền Thông</h2></div>
+          <div id="admin-press-list" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SỰ KIỆN / ẢNH -->
+      <section id="pane-gallery" class="tab-pane">
+        <div class="panel">
+          <div class="panel-head"><h2>📸 Thêm Ảnh Hoạt Động / Sự Kiện AIUNI</h2></div>
+          <form id="gallery-form">
+            <input type="hidden" id="gal-id">
+            <div class="field">
+              <label>Ảnh sự kiện (*)</label>
+              <div class="photo-drop">
+                <img id="gal-preview" class="photo-preview" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600&auto=format&fit=crop" alt="Preview">
+                <div style="flex:1;min-width:0;">
+                  <input type="file" id="gal-file" accept="image/*" style="display:none;">
+                  <button type="button" class="btn btn-ghost" id="btn-gal-pick" style="min-height:38px;padding:6px 12px;font-size:12.5px;">📷 Chọn / Chụp ảnh sự kiện</button>
+                  <input id="gal-url" type="text" required placeholder="Link ảnh..." style="margin-top:8px;padding:8px 10px;font-size:12.5px;">
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="gal-title">Tiêu đề sự kiện (*)</label>
+              <input id="gal-title" type="text" required placeholder="Ví dụ: Đào tạo 1.000 Giảng viên GenAI tại Hà Nội">
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="gal-sub">Đơn vị phối hợp</label>
+                <input id="gal-sub" type="text" placeholder="Học viện Công nghệ AIUNI">
+              </div>
+              <div class="field">
+                <label for="gal-time">Thời gian &amp; Địa điểm</label>
+                <input id="gal-time" type="text" placeholder="03/12/2026 · Hà Nội">
+              </div>
+            </div>
+            <div class="field">
+              <label for="gal-desc">Mô tả sự kiện</label>
+              <textarea id="gal-desc" rows="2" placeholder="Mô tả ngắn gọn hoạt động &amp; kết quả..."></textarea>
+            </div>
+            <div class="field">
+              <label for="gal-bullets">Điểm nhấn (mỗi dòng 1 ý)</label>
+              <textarea id="gal-bullets" rows="4" placeholder="✓ Đào tạo thực chiến gắn sản phẩm&#10;✓ 100% học viên hoàn thành trợ lý AI tại lớp"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">🚀 Đăng Ảnh Sự Kiện AIUNI</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>🖼️ Danh Sách Ảnh Sự Kiện</h2></div>
+          <div id="admin-gallery-list" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LEADS -->
+      <section id="pane-leads" class="tab-pane">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>📬 Đăng Ký Học &amp; Yêu Cầu Hợp Tác</h2>
+            <button type="button" class="btn btn-ghost" id="btn-refresh-all" style="min-height:34px;padding:4px 10px;font-size:12px;">↻ Tải lại</button>
+          </div>
+          <div id="admin-leads-list" class="item-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG CHO ĐIỆN THOẠI -->
+    <nav class="bottom-tabs" aria-label="Quản trị di động AIUNI">
+      <button type="button" class="btab active" data-pane="articles"><span class="ico">📝</span><span>Bài viết</span></button>
+      <button type="button" class="btab" data-pane="press"><span class="ico">📰</span><span>Báo chí</span></button>
+      <button type="button" class="btab" data-pane="gallery"><span class="ico">📸</span><span>Sự kiện</span></button>
+      <button type="button" class="btab" data-pane="leads"><span class="ico">📬</span><span>Leads</span></button>
+    </nav>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

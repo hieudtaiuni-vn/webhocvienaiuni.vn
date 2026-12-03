@@ -1,4 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import Tilt3D from './three/Tilt3D';
+
+const HeroScene = lazy(() => import('./three/HeroScene'));
+
+function canUseWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch {
+    return false;
+  }
+}
 import { motion } from 'motion/react';
 import { Sparkles, ArrowRight, Play, CheckCircle2, Terminal, Cpu } from 'lucide-react';
 
@@ -22,6 +34,17 @@ export default function Hero({ onExploreCourses, onOpenAdvisor, onOpenEnrollDefa
   const [currentPromptIdx, setCurrentPromptIdx] = useState(0);
   const [typedPrompt, setTypedPrompt] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [show3D, setShow3D] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(false);
+
+  useEffect(() => {
+    setShow3D(canUseWebGL());
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const sync = () => setIsNarrow(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Simple typing animation logic for the prompt visualizer
   useEffect(() => {
@@ -51,22 +74,22 @@ export default function Hero({ onExploreCourses, onOpenAdvisor, onOpenEnrollDefa
   return (
     <section
       id="hero"
-      className="relative min-h-[640px] md:min-h-[700px] bg-gradient-to-br from-[#122254] via-[#1E3A8A] to-[#3B82F6] text-white flex items-center pt-28 pb-16 overflow-hidden"
+      className="hero-3d relative min-h-[720px] md:min-h-[780px] text-white flex items-center pt-28 pb-20 overflow-hidden"
     >
-      {/* Background patterns */}
-      <div className="absolute inset-0 z-0 opacity-15 overflow-hidden">
-        <svg className="absolute w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
-      </div>
+      {/* Nền chiều sâu: không gian tối + sàn lưới phối cảnh */}
+      <div className="absolute inset-0 z-0 hero-3d-bg" aria-hidden="true" />
+      <div className="hero-3d-floor" aria-hidden="true" />
+      <div className="absolute -top-40 -right-40 w-[32rem] h-[32rem] bg-blue-500 rounded-full blur-3xl opacity-25" aria-hidden="true" />
+      <div className="absolute bottom-0 -left-32 w-96 h-96 bg-amber-500 rounded-full blur-3xl opacity-10" aria-hidden="true" />
 
-      <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-400 rounded-full blur-3xl opacity-30 animate-pulse" />
-      <div className="absolute bottom-10 -left-20 w-80 h-80 bg-blue-600 rounded-full blur-3xl opacity-20" />
+      {/* Cảnh 3D: trên điện thoại phủ toàn nền, trên máy tính nằm bên phải */}
+      {show3D && (
+        <div className="absolute inset-0 lg:left-[42%] z-0 opacity-30 lg:opacity-100" aria-hidden="true">
+          <Suspense fallback={null}>
+            <HeroScene compact={isNarrow} />
+          </Suspense>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -89,7 +112,7 @@ export default function Hero({ onExploreCourses, onOpenAdvisor, onOpenEnrollDefa
               )}
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+            <h1 className="hero-3d-title font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
               {dynamicTitle ? (
                 <span>{dynamicTitle}</span>
               ) : (
@@ -144,12 +167,13 @@ export default function Hero({ onExploreCourses, onOpenAdvisor, onOpenEnrollDefa
           </div>
 
           {/* Visual Simulation Display */}
-          <div className="lg:col-span-5 h-full flex justify-center items-center">
+          <div className="lg:col-span-5 h-full flex justify-center lg:justify-end items-end lg:pt-72 lg:-mr-6">
+            <Tilt3D className="w-full max-w-sm sm:max-w-md" max={12}>
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.8 }}
-              className="relative w-full max-w-sm sm:max-w-md bg-[#1F2937]/90 rounded-2xl border border-white/10 shadow-2xl overflow-hidden p-6 font-mono text-xs text-gray-300"
+              className="relative w-full bg-[#0b1530]/70 backdrop-blur-xl rounded-2xl border border-white/15 shadow-[0_30px_80px_-20px_rgba(37,99,235,0.6)] p-6 font-mono text-xs text-gray-300 tilt3d-layer"
             >
               {/* Terminal Title Bar */}
               <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
@@ -205,7 +229,7 @@ export default function Hero({ onExploreCourses, onOpenAdvisor, onOpenEnrollDefa
               </div>
 
               {/* Floating Live Badges */}
-              <div className="absolute -bottom-4 -right-4 bg-white text-gray-900 border border-gray-100 rounded-xl px-4 py-3 shadow-xl flex items-center space-x-3 max-w-[200px] animate-bounce">
+              <div className="tilt3d-pop absolute -bottom-4 -right-4 bg-white text-gray-900 border border-gray-100 rounded-xl px-4 py-3 shadow-xl flex items-center space-x-3 max-w-[200px] animate-bounce">
                 <div className="w-2 h-2 bg-emerald-500 rounded-full animate-ping" />
                 <div>
                   <p className="text-[10px] text-gray-500 font-sans font-semibold">Học viên Đang Học</p>
@@ -213,10 +237,11 @@ export default function Hero({ onExploreCourses, onOpenAdvisor, onOpenEnrollDefa
                 </div>
               </div>
 
-              <div className="absolute top-12 -left-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-lg px-3 py-1.5 shadow-lg text-[10px] font-bold tracking-wide uppercase select-none">
+              <div className="tilt3d-pop absolute top-12 -left-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-lg px-3 py-1.5 shadow-lg text-[10px] font-bold tracking-wide uppercase select-none">
                 🌟 FREE COURSE INCLUDED
               </div>
             </motion.div>
+            </Tilt3D>
           </div>
 
         </div>

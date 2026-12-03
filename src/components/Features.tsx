@@ -1,5 +1,6 @@
 import { PlayCircle, Award, BadgePercent, Infinity } from 'lucide-react';
 import { features } from '../data';
+import Tilt3D from './three/Tilt3D';
 
 const iconMap: { [key: string]: any } = {
   PlayCircle,
@@ -31,14 +32,14 @@ export default function Features() {
           {features.map((feat) => {
             const IconComponent = iconMap[feat.iconName] || PlayCircle;
             return (
+              <Tilt3D key={feat.id} className="h-full">
               <div
-                key={feat.id}
-                className="group relative bg-[#F9FAFB] p-8 rounded-2xl border border-gray-100 shadow-sm hover:translate-y-[-6px] hover:shadow-xl hover:bg-white hover:border-blue-100 transition-all duration-300"
+                className="group relative h-full bg-gradient-to-b from-white to-[#F3F6FC] p-8 rounded-2xl border border-white card-depth hover:border-blue-100 transition-colors duration-300"
               >
                 {/* Decorative background circle */}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-blue-100/30 to-transparent rounded-tr-2xl rounded-bl-full pointer-events-none" />
 
-                <div className="inline-flex p-4 bg-white text-[#1E3A8A] border border-gray-100 rounded-xl shadow-sm mb-6 group-hover:bg-[#1E3A8A] group-hover:text-white transition-colors duration-300">
+                <div style={{ transform: 'translateZ(40px)' }} className="inline-flex p-4 bg-white text-[#1E3A8A] border border-gray-100 rounded-xl shadow-lg mb-6 group-hover:bg-[#1E3A8A] group-hover:text-white transition-colors duration-300">
                   <IconComponent className="h-6 w-6" />
                 </div>
 
@@ -50,6 +51,7 @@ export default function Features() {
                   {feat.desc}
                 </p>
               </div>
+              </Tilt3D>
             );
           })}
         </div>

@@ -215,14 +215,14 @@ export default function Header({
                 </button>
               </div>
             ) : (
-              <button
-                onClick={onLogin}
+              <a
+                href="./admin.html"
                 className="inline-flex items-center space-x-1 bg-slate-50 border border-gray-150 text-xs font-bold text-gray-550 px-3.5 py-2.5 rounded-lg hover:text-blue-600 hover:bg-blue-50/20 cursor-pointer transition-all"
-                title="Đăng nhập Admin"
+                title="Quản trị CMS AIUNI (/admin)"
               >
                 <Key className="h-3.5 w-3.5 text-gray-400" />
                 <span>Admin</span>
-              </button>
+              </a>
             )}
           </div>
 
@@ -296,16 +296,14 @@ export default function Header({
 
                 {/* Mobile Admin Authentication Action */}
                 {!currentUser ? (
-                  <button
-                    onClick={() => {
-                      setIsOpen(false);
-                      if (onLogin) onLogin();
-                    }}
+                  <a
+                    href="./admin.html"
+                    onClick={() => setIsOpen(false)}
                     className="flex items-center justify-center space-x-1.5 px-4 py-3 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-gray-650 font-bold text-xs cursor-pointer w-full text-center"
                   >
                     <Key className="h-4 w-4 text-gray-400" />
-                    <span>Đăng nhập Admin (Google)</span>
-                  </button>
+                    <span>Quản trị CMS AIUNI</span>
+                  </a>
                 ) : (
                   <button
                     onClick={() => {

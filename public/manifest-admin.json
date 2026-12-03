@@ -1,0 +1,10 @@
+{
+  "name": "AIUNI · Quản Trị Di Động CMS",
+  "short_name": "AIUNI CMS",
+  "description": "Đăng bài viết, báo chí, ảnh sự kiện và quản lý Leads trực tiếp lên aiuni.edu.vn",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#030612",
+  "theme_color": "#061028",
+  "lang": "vi"
+}

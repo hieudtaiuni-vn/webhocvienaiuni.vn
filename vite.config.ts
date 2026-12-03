@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
@@ -16,6 +17,9 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (/node_modules\/(three|three-stdlib|@react-three|maath|troika|camera-controls|meshline|stats|@monogrid|detect-gpu|hls\.js|its-fine|zustand|suspend-react|react-use-measure|tunnel-rat|@use-gesture|glsl-noise|use-sync-external-store)/.test(id)) {
+              return undefined; // để Rollup tự tách cùng cảnh 3D (tải trễ)
+            }
             if (id.includes('node_modules')) {
               return 'vendor';
             }

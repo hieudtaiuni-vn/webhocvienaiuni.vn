@@ -1,5 +1,6 @@
 import { Star, Clock, BookOpen, ChevronRight } from 'lucide-react';
 import { Course } from '../types';
+import Tilt3D from './three/Tilt3D';
 
 interface CourseCardProps {
   key?: string | number;
@@ -31,9 +32,10 @@ export default function CourseCard({ course, onSelect, onEnroll }: CourseCardPro
   };
 
   return (
+    <Tilt3D className="h-full" max={7}>
     <div
       id={`course-card-${course.id}`}
-      className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-2xl hover:translate-y-[-4px] transition-all duration-300 overflow-hidden flex flex-col h-full"
+      className="group bg-white rounded-2xl border border-gray-100 card-depth hover:shadow-2xl transition-shadow duration-300 overflow-hidden flex flex-col h-full"
     >
       {/* Course Banner */}
       <div className="relative aspect-video w-full overflow-hidden bg-gray-50">
@@ -156,5 +158,6 @@ export default function CourseCard({ course, onSelect, onEnroll }: CourseCardPro
 
       </div>
     </div>
+    </Tilt3D>
   );
 }
