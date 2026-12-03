@@ -120,7 +120,7 @@ class SpaceAudioEngine {
       lfo.start(now);
 
       this.padGain = this.ctx.createGain();
-      this.padGain.gain.setValueAtTime(0.18, now);
+      this.padGain.gain.setValueAtTime(0, now);
       padFilter.connect(this.padGain);
       this.padGain.connect(this.masterGain);
 
@@ -154,7 +154,7 @@ class SpaceAudioEngine {
       this.engineFilter.Q.setValueAtTime(1.4, now);
 
       this.engineGain = this.ctx.createGain();
-      this.engineGain.gain.setValueAtTime(0.03, now);
+      this.engineGain.gain.setValueAtTime(0, now);
 
       noiseSrc.connect(this.engineFilter);
       this.engineFilter.connect(this.engineGain);
@@ -187,15 +187,26 @@ class SpaceAudioEngine {
     this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.45);
   }
 
-  /** Smoothly modulates RS-25 thruster rumble from shuttle speed / turning / docked state */
+  /** Smoothly modulates pad + RS-25 thruster rumble ONLY while shuttle is moving; silences cleanly when stopped */
   public setFlightState(speed: number, turning: boolean, docked: boolean): void {
-    if (!this.started || !this.ctx || !this.engineGain || !this.engineFilter || this.muted || !this.active) return;
+    if (!this.started || !this.ctx || !this.padGain || !this.engineGain || !this.engineFilter || this.muted || !this.active) return;
     const now = this.ctx.currentTime;
-    const thrust = docked ? 0.06 : turning ? 0.85 : Math.min(1, speed * 9);
-    const targetGain = 0.025 + thrust * 0.16;
-    const targetFreq = 95 + thrust * 245;
-    this.engineGain.gain.setTargetAtTime(targetGain, now, 0.14);
-    this.engineFilter.frequency.setTargetAtTime(targetFreq, now, 0.14);
+    const moving = !docked && (turning || speed > 0.0015);
+    const motion = !moving ? 0 : turning ? 0.85 : Math.min(1, speed * 9);
+
+    if (moving) {
+      const targetPad = 0.07 + motion * 0.12;
+      const targetEngine = 0.02 + motion * 0.16;
+      const targetFreq = 100 + motion * 240;
+      this.padGain.gain.setTargetAtTime(targetPad, now, 0.18);
+      this.engineGain.gain.setTargetAtTime(targetEngine, now, 0.12);
+      this.engineFilter.frequency.setTargetAtTime(targetFreq, now, 0.12);
+    } else {
+      // Fade both ambient pad and engine completely to 0 when stationary or docked
+      this.padGain.gain.setTargetAtTime(0, now, 0.28);
+      this.engineGain.gain.setTargetAtTime(0, now, 0.22);
+      this.engineFilter.frequency.setTargetAtTime(90, now, 0.22);
+    }
   }
 
   /** Soft crystalline chime on each planet chapter transition */
