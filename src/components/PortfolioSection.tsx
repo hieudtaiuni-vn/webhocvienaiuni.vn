@@ -1,10 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Eye, ExternalLink, Download, Sparkles, BookOpen, Heart, Award, ShieldCheck, Cpu } from 'lucide-react';
+import { Eye, ExternalLink, Sparkles, BookOpen, Award, ShieldCheck, Cpu, Youtube, PlayCircle } from 'lucide-react';
 
 export default function PortfolioSection() {
   const canvaWatchUrl = "https://www.canva.com/design/DAG6n7xdaIc/cAhZyNaiABVnzXGsoHOOdQ/watch";
   const canvaEmbedUrl = "https://www.canva.com/design/DAG6n7xdaIc/cAhZyNaiABVnzXGsoHOOdQ/watch?embed";
+  const introVideoWatchUrl = "https://youtu.be/W2YSUnCU5yE?si=wtO7SgkKBVsGogrS";
+  const introVideoEmbedUrl = "https://www.youtube.com/embed/W2YSUnCU5yE?rel=0";
 
   const strengths = [
     {
@@ -141,6 +143,79 @@ export default function PortfolioSection() {
                   <span>Trải Nghiệm Toàn Màn Hình</span>
                 </a>
               </div>
+            </div>
+          </motion.div>
+
+        </div>
+
+        {/* Official Intro YouTube Video Segment */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
+
+          {/* Video Info & Highlights */}
+          <motion.div
+            initial={{ opacity: 0, x: -25 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-4 space-y-6 order-2 lg:order-1"
+          >
+            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-xl space-y-5">
+              <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-red-600 uppercase tracking-wider bg-red-50 px-3 py-1 rounded-full border border-red-100">
+                <Youtube className="h-4 w-4" />
+                <span>Video Giới Thiệu AIUNI</span>
+              </span>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold text-gray-900 font-display">GIỚI THIỆU AIUNI</h3>
+                <p className="text-xs sm:text-sm text-gray-550 leading-relaxed font-sans">
+                  Thước phim tổng quan về Học viện Công nghệ AIUNI — hệ sinh thái đào tạo AI thực chiến gắn sản phẩm dành cho doanh nghiệp, cơ quan nhà nước, nhà trường và thế hệ công dân số Việt Nam.
+                </p>
+              </div>
+              <div className="pt-1">
+                <a
+                  href={introVideoWatchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-center space-x-2 p-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-extrabold text-sm rounded-xl hover:shadow-lg transition-all duration-300 cursor-pointer text-center"
+                >
+                  <PlayCircle className="h-4.5 w-4.5" />
+                  <span>Xem Trên YouTube</span>
+                </a>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Responsive 16:9 YouTube Player */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-8 space-y-4 order-1 lg:order-2"
+          >
+            <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-2xl border border-gray-150 bg-slate-900">
+              <iframe
+                loading="lazy"
+                style={{ position: 'absolute', width: '100%', height: '100%', top: 0, left: 0, border: 'none', padding: 0, margin: 0 }}
+                src={introVideoEmbedUrl}
+                title="GIỚI THIỆU AIUNI"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen={true}
+              />
+            </div>
+
+            <div className="flex flex-wrap justify-between items-center gap-4 px-2">
+              <p className="text-xs text-slate-500 font-sans flex items-center space-x-1.5">
+                <Youtube className="h-4 w-4 text-red-600" />
+                <span>Video giới thiệu chính thức Học viện AIUNI trên YouTube.</span>
+              </p>
+              <a
+                href={introVideoWatchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-1 px-4 py-2 bg-red-50 text-red-600 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors cursor-pointer border border-red-100"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Mở trên YouTube</span>
+              </a>
             </div>
           </motion.div>
 
