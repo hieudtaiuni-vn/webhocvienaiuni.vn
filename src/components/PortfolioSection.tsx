@@ -1,11 +1,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Eye, ExternalLink, Sparkles, BookOpen, Award, ShieldCheck, Cpu, Youtube, PlayCircle } from 'lucide-react';
+import { Eye, ExternalLink, Sparkles, BookOpen, Award, ShieldCheck, Cpu, Youtube } from 'lucide-react';
 
 export default function PortfolioSection() {
   const canvaWatchUrl = "https://www.canva.com/design/DAG6n7xdaIc/cAhZyNaiABVnzXGsoHOOdQ/watch";
   const canvaEmbedUrl = "https://www.canva.com/design/DAG6n7xdaIc/cAhZyNaiABVnzXGsoHOOdQ/watch?embed";
-  const introVideoWatchUrl = "https://youtu.be/W2YSUnCU5yE?si=wtO7SgkKBVsGogrS";
   const introVideoEmbedUrl = "https://www.youtube.com/embed/W2YSUnCU5yE?rel=0";
 
   const strengths = [
@@ -169,17 +168,6 @@ export default function PortfolioSection() {
                   Thước phim tổng quan về Học viện Công nghệ AIUNI — hệ sinh thái đào tạo AI thực chiến gắn sản phẩm dành cho doanh nghiệp, cơ quan nhà nước, nhà trường và thế hệ công dân số Việt Nam.
                 </p>
               </div>
-              <div className="pt-1">
-                <a
-                  href={introVideoWatchUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center space-x-2 p-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-extrabold text-sm rounded-xl hover:shadow-lg transition-all duration-300 cursor-pointer text-center"
-                >
-                  <PlayCircle className="h-4.5 w-4.5" />
-                  <span>Xem Trên YouTube</span>
-                </a>
-              </div>
             </div>
           </motion.div>
 
@@ -205,17 +193,8 @@ export default function PortfolioSection() {
             <div className="flex flex-wrap justify-between items-center gap-4 px-2">
               <p className="text-xs text-slate-500 font-sans flex items-center space-x-1.5">
                 <Youtube className="h-4 w-4 text-red-600" />
-                <span>Video giới thiệu chính thức Học viện AIUNI trên YouTube.</span>
+                <span>Video giới thiệu chính thức Học viện AIUNI.</span>
               </p>
-              <a
-                href={introVideoWatchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-1 px-4 py-2 bg-red-50 text-red-600 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors cursor-pointer border border-red-100"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>Mở trên YouTube</span>
-              </a>
             </div>
           </motion.div>
 
