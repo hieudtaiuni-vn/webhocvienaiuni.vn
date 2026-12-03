@@ -113,6 +113,7 @@ function renderAll() {
         </div>
         <strong>${a.title}</strong>
         <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-ghost" data-toggle-art="${a.id}:${a.status === 'published' ? 'draft' : 'published'}" style="min-height:34px;padding:4px 10px;font-size:12px;">${a.status === 'published' ? '🙈 Ẩn bài' : '✅ Duyệt đăng'}</button>
           <button type="button" class="btn btn-ghost" data-edit-art="${a.id}" style="min-height:34px;padding:4px 10px;font-size:12px;">✏️ Sửa</button>
           <button type="button" class="btn btn-danger" data-del-art="${a.id}" style="min-height:34px;padding:4px 10px;font-size:12px;">🗑️ Xóa</button>
         </div>
@@ -187,6 +188,20 @@ function bindDynamicButtons() {
       document.getElementById('art-md').value = a.content_md || '';
       document.getElementById('art-tags').value = Array.isArray(a.tags) ? a.tags.join(', ') : '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+
+  document.querySelectorAll('[data-toggle-art]').forEach((b) => {
+    b.onclick = async () => {
+      const [id, nextStatus] = b.dataset.toggleArt.split(':');
+      if (demoMode) {
+        state.articles = state.articles.map((x) => (String(x.id) === id ? { ...x, status: nextStatus } : x));
+        renderAll();
+        return toast(nextStatus === 'published' ? '✅ Đã duyệt đăng (Xem thử)' : '🙈 Đã ẩn bài (Xem thử)');
+      }
+      await apiAdmin('toggle_article_status', { id, status: nextStatus });
+      toast(nextStatus === 'published' ? '✅ Đã duyệt xuất bản lên aiuni.edu.vn!' : '🙈 Đã ẩn bài khỏi trang công khai');
+      loadDashboard();
     };
   });
 

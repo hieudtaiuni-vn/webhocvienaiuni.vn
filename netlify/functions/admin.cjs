@@ -204,6 +204,15 @@ Trả về đúng JSON theo schema:
       return jsonResponse(200, { ok: true });
     }
 
+    if (action === 'toggle_article_status') {
+      const nextStatus = payload.status === 'published' ? 'published' : 'draft';
+      await sbRest(`articles?id=eq.${encodeURIComponent(payload.id)}`, {
+        method: 'PATCH',
+        body: { status: nextStatus, updated_at: new Date().toISOString() }
+      });
+      return jsonResponse(200, { ok: true, status: nextStatus });
+    }
+
     // 6. PRESS CRUD
     if (action === 'save_press') {
       const row = {

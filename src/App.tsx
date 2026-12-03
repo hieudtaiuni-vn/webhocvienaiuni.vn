@@ -151,17 +151,13 @@ export default function App() {
 
   // 1. Sync data real-time with Firestore & Local Offline Storage Simulation
   useEffect(() => {
-    // 1b. Live Sync từ Supabase CMS (/api/content — cập nhật từ /admin & Bot Telegram @Aiuni_edu_vn_bot)
+    // 1b. Live Sync từ Supabase CMS (/api/content — nguồn dữ liệu chính khi Supabase đã kết nối, giúp Admin duyệt/ẩn/xóa bài cũ có hiệu lực ngay)
     fetch('/api/content')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data || !data.configured) return;
         if (Array.isArray(data.articles) && data.articles.length > 0) {
-          setBlogs((prev) => {
-            const seen = new Set(data.articles.map((a: BlogPost) => a.slug || a.id));
-            const rest = prev.filter((b) => !seen.has(b.slug || b.id));
-            return [...data.articles, ...rest];
-          });
+          setBlogs(data.articles);
         }
       })
       .catch(() => { /* giữ dữ liệu mặc định khi chạy offline */ });
