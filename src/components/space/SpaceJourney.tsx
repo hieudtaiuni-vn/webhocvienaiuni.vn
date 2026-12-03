@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Rocket, Play, Pause, SkipForward, ChevronsDown } from 'lucide-react';
+import { Rocket, Play, Pause, SkipForward, ChevronsDown, Volume2, VolumeX } from 'lucide-react';
 import type { JourneyState } from './SpaceScene';
+import { spaceAudio } from './spaceAudio';
 
 const SpaceScene = lazy(() => import('./SpaceScene'));
 
@@ -109,6 +110,7 @@ export default function SpaceJourney() {
   const [done, setDone] = useState<boolean>(() => readDone());
   const [chapter, setChapter] = useState(0);
   const [auto, setAuto] = useState(false);
+  const [muted, setMuted] = useState<boolean>(() => spaceAudio.isMuted());
   const [lite] = useState(() => window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4);
 
   // v4.7/v4.8: màn hình chờ tải mô hình & khởi tạo trước shader (space:warm)
@@ -175,6 +177,7 @@ export default function SpaceJourney() {
       if (on) {
         dockedAtRef.current = performance.now();
         setAutoFly(false);
+        spaceAudio.playDockLock();
       }
       setAtDock(on);
       if (hintRef.current) {
@@ -192,6 +195,7 @@ export default function SpaceJourney() {
     dockRef.current = false;
     setAutoFly(false);
     setAtDock(false);
+    spaceAudio.playAirlockEnter();
     state.current.arrived = true;
     state.current.docked = false;
     state.current.turning = false;
@@ -219,6 +223,8 @@ export default function SpaceJourney() {
     state.current.dir = 1;
     state.current.p = 0;
     state.current.resetAt = performance.now();
+    spaceAudio.unlock();
+    spaceAudio.fadeInFlight();
     setDone(false);
     window.scrollTo({ top: 0 });
     try {
@@ -257,6 +263,8 @@ export default function SpaceJourney() {
     if (done) return;
 
     const stepP = (delta: number) => {
+      spaceAudio.unlock();
+      spaceAudio.fadeInFlight();
       const st = state.current;
       if (delta < 0 && st.p <= 0.015 && target.current <= 0.015) return;
       if (delta > 0.0005 && st.dir !== 1) {
@@ -293,6 +301,8 @@ export default function SpaceJourney() {
       if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         e.stopPropagation();
+        spaceAudio.unlock();
+        spaceAudio.fadeInFlight();
         if (dockRef.current) {
           if (performance.now() - dockedAtRef.current > 220) finish();
         } else {
@@ -355,11 +365,18 @@ export default function SpaceJourney() {
     let raf = 0;
     let last = performance.now();
     let lastCh = -1;
+    let prevP = state.current.p;
+    let wasTurning = false;
 
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const st = state.current;
+
+      if (st.turning && !wasTurning) {
+        spaceAudio.playUTurnWhoosh();
+      }
+      wasTurning = st.turning;
 
       // Tạm dừng tiến độ quỹ đạo trong 1.25 giây tàu đang lượn vòng quay đầu 180°
       if (!st.turning) {
@@ -376,6 +393,9 @@ export default function SpaceJourney() {
       }
 
       const clampedP = Math.min(1, Math.max(0, st.p));
+      const speed = Math.abs(clampedP - prevP) / Math.max(dt, 0.001);
+      prevP = clampedP;
+      spaceAudio.setFlightState(speed, st.turning, dockRef.current);
       if (barRef.current) barRef.current.style.transform = `scaleX(${clampedP})`;
       if (pctRef.current) pctRef.current.textContent = `${Math.round(clampedP * 100)}%`;
 
@@ -384,6 +404,7 @@ export default function SpaceJourney() {
         if (clampedP >= c.at) ch = i;
       });
       if (ch !== lastCh) {
+        if (lastCh >= 0 && ch > 0) spaceAudio.playChapterChime(ch);
         lastCh = ch;
         setChapter(ch);
       }
@@ -454,10 +475,26 @@ export default function SpaceJourney() {
               <span className="space-brand-mark">AIUNI</span>
               <span className="space-brand-sub">AI · Technology · Space Academy</span>
             </div>
-            <button type="button" className="space-skip" onClick={finish}>
-              <span>Bỏ qua, vào trạm</span>
-              <SkipForward className="h-4 w-4" />
-            </button>
+            <div className="space-top-actions">
+              <button
+                type="button"
+                className="space-skip"
+                onClick={() => {
+                  const nextMuted = spaceAudio.toggleMute();
+                  setMuted(nextMuted);
+                  if (!nextMuted) spaceAudio.fadeInFlight();
+                }}
+                aria-label={muted ? 'Bật âm thanh vũ trụ' : 'Tắt âm thanh vũ trụ'}
+                title={muted ? 'Bật âm thanh vũ trụ' : 'Tắt âm thanh vũ trụ'}
+              >
+                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                <span>{muted ? 'Tắt tiếng' : 'Âm thanh'}</span>
+              </button>
+              <button type="button" className="space-skip" onClick={finish}>
+                <span>Bỏ qua, vào trạm</span>
+                <SkipForward className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div key={chapter} className={`space-chapter ${chapter === 0 ? 'is-intro' : ''}`}>
@@ -469,6 +506,8 @@ export default function SpaceJourney() {
                 type="button"
                 className="space-start"
                 onClick={() => {
+                  spaceAudio.unlock();
+                  spaceAudio.fadeInFlight();
                   state.current.dir = 1;
                   setAutoFly(true);
                 }}

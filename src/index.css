@@ -514,6 +514,7 @@ body[data-journey="on"] { overflow: hidden; }
 }
 .space-overlay button { pointer-events: auto; }
 .space-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.space-top-actions { display: flex; align-items: center; gap: 10px; }
 .space-brand { display: flex; flex-direction: column; line-height: 1; }
 .space-brand-mark { font: 800 20px/1 var(--font-display); letter-spacing: 0.28em; color: #f8fafc; }
 .space-brand-sub { margin-top: 6px; font: 500 10px/1 var(--font-sans); letter-spacing: 0.44em; text-transform: uppercase; color: #a5b4fc; }
