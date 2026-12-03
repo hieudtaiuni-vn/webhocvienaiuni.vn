@@ -921,7 +921,7 @@ export default function App() {
         <button
           id="btn-floating-advisor"
           onClick={() => setShowAdvisor(true)}
-          className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-[#1E3A8A] to-[#3B82F6] text-white p-4 rounded-full shadow-2xl hover:scale-110 cursor-pointer transition-all border border-blue-400/20 animate-pulse flex items-center space-x-2 group shrink-0"
+          className="fixed bottom-20 right-5 z-40 bg-gradient-to-r from-[#1E3A8A] to-[#3B82F6] text-white p-4 rounded-full shadow-2xl hover:scale-110 cursor-pointer transition-all border border-blue-400/20 animate-pulse flex items-center space-x-2 group shrink-0"
           title="Trò chuyện Cố vấn AI"
         >
           <Sparkles className="h-5 w-5" />

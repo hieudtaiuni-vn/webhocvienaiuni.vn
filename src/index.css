@@ -506,7 +506,7 @@ body[data-journey="on"] { overflow: hidden; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 28px clamp(18px, 4vw, 56px);
+  padding: 28px clamp(18px, 4vw, 56px) 72px;
   color: #f8fafc;
   pointer-events: none;
   font-family: var(--font-sans);
