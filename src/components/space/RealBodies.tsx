@@ -323,17 +323,29 @@ function Uranus() {
   );
 }
 
-/** Mặt Trời chuẩn NASA SDO: bề mặt plasma 3D fBM cuộn sôi, vết đen Mặt Trời, limb darkening vật lý và hào quang corona thể tích. */
+/** Mặt Trời ảnh thật 2K NASA SDO + dòng chảy plasma thời gian thực + vành sắc cầu & nhật hoa thể tích. */
 function Sun() {
+  const sunRealTex = useTexture('/space/sun.jpg');
+  useEffect(() => {
+    sunRealTex.wrapS = THREE.RepeatWrapping;
+    sunRealTex.wrapT = THREE.ClampToEdgeWrapping;
+    sunRealTex.colorSpace = THREE.SRGBColorSpace;
+    sunRealTex.anisotropy = 8;
+    sunRealTex.needsUpdate = true;
+  }, [sunRealTex]);
+
   const { photoMat, coronaMat, glow } = useMemo(() => {
     const pMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
+      uniforms: {
+        uTime: { value: 0 },
+        uMap: { value: sunRealTex }
+      },
       vertexShader: `
-        varying vec3 vPos;
+        varying vec2 vUv;
         varying vec3 vNormalDir;
         varying vec3 vViewDir;
         void main() {
-          vPos = normalize(position);
+          vUv = uv;
           vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
           vNormalDir = normalize(normalMatrix * normal);
           vViewDir = normalize(-mvPos.xyz);
@@ -343,72 +355,29 @@ function Sun() {
       fragmentShader: `
         precision highp float;
         uniform float uTime;
-        varying vec3 vPos;
+        uniform sampler2D uMap;
+        varying vec2 vUv;
         varying vec3 vNormalDir;
         varying vec3 vViewDir;
 
-        float hash(vec3 p) {
-          p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
-          p *= 17.0;
-          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-        }
-
-        float noise(vec3 x) {
-          vec3 i = floor(x);
-          vec3 f = fract(x);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(
-            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
-                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
-                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
-            f.z
-          );
-        }
-
-        float fbm(vec3 p) {
-          float v = 0.0;
-          float a = 0.52;
-          for (int i = 0; i < 5; i++) {
-            v += a * noise(p);
-            p = p * 2.04 + vec3(13.7, -9.2, 5.4);
-            a *= 0.5;
-          }
-          return v;
-        }
-
         void main() {
-          float t = uTime * 0.14;
-          vec3 p = vPos * 4.2;
-          vec3 q = vec3(
-            fbm(p + vec3(t, -t * 0.6, 0.0)),
-            fbm(p + vec3(-t * 0.5, t * 0.8, 3.1)),
-            fbm(p + vec3(0.4, -t * 0.4, t * 0.7))
-          );
-          float plasma = fbm(p * 1.45 + q * 2.15 - vec3(0.0, t * 0.9, 0.0));
-          float fineGranules = fbm(vPos * 15.0 + q * 1.4 + vec3(t * 1.2));
+          float t = uTime * 0.012;
+          vec2 drift1 = vec2(t, sin(vUv.x * 6.28318 + uTime * 0.18) * 0.004);
+          vec2 drift2 = vec2(-t * 0.65 + 0.5, cos(vUv.x * 12.56636 - uTime * 0.14) * 0.003);
+          vec3 texA = texture2D(uMap, vUv + drift1).rgb;
+          vec3 texB = texture2D(uMap, vec2(fract(vUv.x + drift2.x), clamp(vUv.y + drift2.y, 0.005, 0.995))).rgb;
 
-          float spotField = fbm(vPos * 2.4 + vec3(0.0, t * 0.18, 0.0));
-          float sunspot = smoothstep(0.28, 0.16, spotField);
-          float faculae = smoothstep(0.28, 0.36, spotField) * (1.0 - smoothstep(0.36, 0.46, spotField));
-
-          float heat = clamp(plasma * 0.78 + fineGranules * 0.34 + faculae * 0.25 - sunspot * 0.58, 0.0, 1.0);
-
-          vec3 colUmbra  = vec3(0.22, 0.03, 0.005);
-          vec3 colRed    = vec3(0.76, 0.14, 0.01);
-          vec3 colOrange = vec3(1.00, 0.44, 0.05);
-          vec3 colGold   = vec3(1.00, 0.80, 0.28);
-          vec3 colWhite  = vec3(1.00, 0.98, 0.88);
-
-          vec3 col = mix(colUmbra, colRed, smoothstep(0.0, 0.28, heat));
-          col = mix(col, colOrange, smoothstep(0.24, 0.52, heat));
-          col = mix(col, colGold,   smoothstep(0.48, 0.76, heat));
-          col = mix(col, colWhite,  smoothstep(0.74, 0.96, heat));
+          vec3 surface = mix(texA, texB, 0.24);
+          surface = pow(max(surface, vec3(0.001)), vec3(1.16)) * 1.24;
 
           float ndv = clamp(dot(normalize(vNormalDir), normalize(vViewDir)), 0.0, 1.0);
-          float limbDark = mix(0.46, 1.12, pow(ndv, 0.52));
-          float chromoRim = pow(1.0 - ndv, 3.2);
-          col = col * limbDark + vec3(1.0, 0.36, 0.06) * chromoRim * (0.85 + plasma * 0.55);
+          float limb = mix(0.68, 1.06, pow(ndv, 0.45));
+          float razorRim = pow(1.0 - ndv, 4.2);
+          float outerFlare = pow(1.0 - ndv, 2.2);
+
+          vec3 col = surface * limb;
+          col += vec3(1.0, 0.72, 0.22) * razorRim * 1.25;
+          col += vec3(1.0, 0.34, 0.04) * outerFlare * 0.32;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -458,13 +427,14 @@ function Sun() {
 
         void main() {
           float ndv = clamp(dot(normalize(-vNormalDir), normalize(vViewDir)), 0.0, 1.0);
-          float rim = pow(ndv, 2.8);
-          float t = uTime * 0.25;
-          float rays = noise(vPos * 5.5 + vec3(t, -t * 0.7, t * 0.4)) * 0.6
-                     + noise(vPos * 11.0 - vec3(t * 1.1, t * 0.5, 0.0)) * 0.4;
-          float alpha = rim * (0.42 + rays * 0.48);
-          vec3 col = mix(vec3(1.0, 0.34, 0.04), vec3(1.0, 0.82, 0.42), pow(ndv, 1.8));
-          gl_FragColor = vec4(col, alpha * 0.78);
+          float rim = pow(ndv, 3.4);
+          float t = uTime * 0.22;
+          float wisps = noise(vPos * 7.5 + vec3(t, -t * 0.6, t * 0.4)) * 0.55
+                      + noise(vPos * 16.0 - vec3(t * 1.2, t * 0.7, 0.0)) * 0.45;
+          float prominences = smoothstep(0.32, 0.85, wisps);
+          float alpha = rim * (0.35 + prominences * 0.65);
+          vec3 col = mix(vec3(1.0, 0.28, 0.02), vec3(1.0, 0.78, 0.32), pow(ndv, 2.0));
+          gl_FragColor = vec4(col, alpha * 0.82);
         }
       `,
       side: THREE.BackSide,
@@ -479,16 +449,16 @@ function Sun() {
     gc.width = gc.height = 128;
     const gg = gc.getContext('2d')!;
     const grd = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grd.addColorStop(0, 'rgba(255,250,235,0.95)');
-    grd.addColorStop(0.22, 'rgba(255,220,145,0.62)');
-    grd.addColorStop(0.55, 'rgba(255,140,35,0.18)');
-    grd.addColorStop(1, 'rgba(255,90,10,0)');
+    grd.addColorStop(0, 'rgba(255,230,175,0.85)');
+    grd.addColorStop(0.25, 'rgba(255,155,45,0.45)');
+    grd.addColorStop(0.6, 'rgba(220,80,10,0.14)');
+    grd.addColorStop(1, 'rgba(180,40,0,0)');
     gg.fillStyle = grd;
     gg.fillRect(0, 0, 128, 128);
     const gt = new THREE.CanvasTexture(gc);
     gt.colorSpace = THREE.SRGBColorSpace;
     return { photoMat: pMat, coronaMat: cMat, glow: gt };
-  }, []);
+  }, [sunRealTex]);
 
   useEffect(() => () => {
     photoMat.dispose();
@@ -500,10 +470,10 @@ function Sun() {
   const corona = useRef<THREE.Sprite>(null);
   useFrame((st, dt) => {
     const t = st.clock.elapsedTime;
-    if (body.current) body.current.rotation.y += dt * 0.032;
+    if (body.current) body.current.rotation.y += dt * 0.026;
     photoMat.uniforms.uTime.value = t;
     coronaMat.uniforms.uTime.value = t;
-    if (corona.current) corona.current.scale.setScalar(SUN.r * (8.4 + Math.sin(t * 1.1) * 0.3));
+    if (corona.current) corona.current.scale.setScalar(SUN.r * (7.6 + Math.sin(t * 1.1) * 0.28));
   });
 
   const r = SUN.r;
@@ -513,13 +483,13 @@ function Sun() {
         <sphereGeometry args={[r, 64, 48]} />
       </mesh>
       <mesh material={coronaMat}>
-        <sphereGeometry args={[r * 1.46, 48, 36]} />
+        <sphereGeometry args={[r * 1.38, 48, 36]} />
       </mesh>
-      <sprite scale={[r * 3.8, r * 3.8, 1]}>
-        <spriteMaterial map={glow} color="#ffdf9e" transparent opacity={0.72} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+      <sprite scale={[r * 3.4, r * 3.4, 1]}>
+        <spriteMaterial map={glow} color="#ff9d3b" transparent opacity={0.42} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
       </sprite>
-      <sprite ref={corona} scale={[r * 8.4, r * 8.4, 1]}>
-        <spriteMaterial map={glow} color="#ff8c2b" transparent opacity={0.52} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+      <sprite ref={corona} scale={[r * 7.6, r * 7.6, 1]}>
+        <spriteMaterial map={glow} color="#e85d04" transparent opacity={0.34} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
       </sprite>
     </group>
   );
