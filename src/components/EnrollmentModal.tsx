@@ -99,7 +99,7 @@ export default function EnrollmentModal({ selectedCourse, onClose, onEnrollSucce
     >
       <div
         id="enroll-modal-box"
-        className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-gray-100 flex flex-col relative"
+        className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gray-100 flex flex-col relative my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         
@@ -319,21 +319,38 @@ export default function EnrollmentModal({ selectedCourse, onClose, onEnrollSucce
               </div>
             </div>
 
-            {/* Instructional note with Zalo QR Simulation */}
-            <div className="bg-[#F9FAFB] p-4 rounded-xl border border-gray-150 text-left space-y-2">
-              <p className="text-xs font-bold text-gray-900">👉 Bước tiếp theo để kích hoạt khoá học:</p>
-              <ul className="space-y-1.5 text-xs text-gray-500 font-sans leading-relaxed">
-                <li>1. Vui lòng chụp màn hình vé đăng ký này hoặc Sao chép Mã Vé của bạn.</li>
-                <li>2. Quét mã QR hoặc nhấn vào nút bên dưới để tham dự Nhóm Zalo lớp học.</li>
-                <li>3. Gửi Mã vé lên Nhóm để nhận ngay ID tài khoản học miễn phí trọn đời!</li>
-              </ul>
+            {/* Instructional note + Official AIUNI Zalo Group QR */}
+            <div className="bg-[#F9FAFB] p-4 rounded-xl border border-gray-150 text-left space-y-3">
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <div className="flex-1 space-y-2">
+                  <p className="text-xs font-bold text-gray-900">👉 Bước tiếp theo để kích hoạt khoá học:</p>
+                  <ul className="space-y-1.5 text-xs text-gray-500 font-sans leading-relaxed">
+                    <li>1. Vui lòng chụp màn hình vé đăng ký này hoặc Sao chép Mã Vé của bạn.</li>
+                    <li>2. Quét mã QR hoặc nhấn vào nút bên dưới để tham dự Nhóm Zalo lớp học.</li>
+                    <li>3. Gửi Mã vé lên Nhóm để nhận ngay ID tài khoản học miễn phí trọn đời!</li>
+                  </ul>
+                </div>
+                <a
+                  href="https://zalo.me/g/iuwxjns4zkhxiwiwsijh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 block rounded-xl overflow-hidden border border-blue-200 shadow-md bg-white hover:scale-105 transition-transform"
+                  title="Quét mã QR để tham gia Nhóm Zalo Đăng ký khóa học AIUNI"
+                >
+                  <img
+                    src="/zalo-qr-aiuni.jpg"
+                    alt="Mã QR Nhóm Zalo Đăng ký khóa học AIUNI"
+                    className="w-32 h-auto object-contain block"
+                  />
+                </a>
+              </div>
             </div>
 
             {/* Group Link trigger button */}
             <a
-              href="https://zalo.me"
+              href="https://zalo.me/g/iuwxjns4zkhxiwiwsijh"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="w-full py-3 bg-gradient-to-r from-emerald-500 to-green-600 hover:scale-102 hover:shadow text-white rounded-xl font-bold transition-all text-xs flex items-center justify-center space-x-1.5 uppercase tracking-wider"
             >
               <span>Tham gia Nhóm Zalo Hỗ Trợ 1:1</span>
