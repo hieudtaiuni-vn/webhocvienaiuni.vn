@@ -10,7 +10,7 @@
 const { jsonResponse, parseBody, isSupabaseConfigured, sbRest, notifyOwnerTelegram } = require('./_lib/supabase.cjs');
 
 async function forwardToGoogleSheetAndEmail(payload) {
-  const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL;
+  const webhookUrl = String(process.env.GOOGLE_SHEET_WEBHOOK_URL || '').trim();
   if (!webhookUrl) return { sent: false, reason: 'missing_webhook_url' };
 
   try {
