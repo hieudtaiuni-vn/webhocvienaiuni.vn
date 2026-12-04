@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120">
+  <rect width="360" height="120" fill="#ffffff"/>
+  <text x="180" y="56" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="25" fill="#0B4EA2" letter-spacing="0.8">GIÁO DỤC &amp; THỜI ĐẠI</text>
+  <rect x="60" y="68" width="240" height="3" rx="1.5" fill="#D9232E"/>
+  <text x="180" y="90" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="#475569" letter-spacing="1.6">CƠ QUAN CỦA BỘ GIÁO DỤC VÀ ĐÀO TẠO</text>
+</svg>

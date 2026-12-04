@@ -2,13 +2,17 @@ import { useState, useEffect } from 'react';
 import * as Lucide from 'lucide-react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
-import { ElitePartner, InternationalCollab, DevelopmentVector, MarqueeLogo } from '../types';
-import { 
-  defaultElitePartners,
+import { InternationalCollab, DevelopmentVector } from '../types';
+import {
   defaultInternationalCollabs,
-  defaultDevelopmentVectors,
-  defaultMarqueeLogos
+  defaultDevelopmentVectors
 } from '../data';
+import {
+  OFFICIAL_AIUNI_PARTNERS,
+  PARTNER_CATEGORIES,
+  MARQUEE_HIGHLIGHT_LOGOS,
+  PartnerCategory
+} from '../data/partners64';
 
 // Helper to dynamic resolve Lucide icons
 function resolveIcon(iconName: string) {
@@ -29,10 +33,7 @@ function resolveIcon(iconName: string) {
 }
 
 export default function PartnersCollaborations() {
-  const [elitePartners, setElitePartners] = useState<ElitePartner[]>(() => {
-    const local = localStorage.getItem('local_elite_partners');
-    return local ? JSON.parse(local) : defaultElitePartners;
-  });
+  const [selectedCategory, setSelectedCategory] = useState<'all' | PartnerCategory>('all');
 
   const [internationalCollabs, setInternationalCollabs] = useState<InternationalCollab[]>(() => {
     const local = localStorage.getItem('local_international_collabs');
@@ -44,31 +45,11 @@ export default function PartnersCollaborations() {
     return local ? JSON.parse(local) : defaultDevelopmentVectors;
   });
 
-  const [marqueeLogos, setMarqueeLogos] = useState<MarqueeLogo[]>(() => {
-    const local = localStorage.getItem('local_marquee_logos');
-    return local ? JSON.parse(local) : defaultMarqueeLogos;
-  });
+  const visiblePartners = selectedCategory === 'all'
+    ? OFFICIAL_AIUNI_PARTNERS
+    : OFFICIAL_AIUNI_PARTNERS.filter((p) => p.category === selectedCategory);
 
-  // Dynamic snapshot fetching from Firestore
   useEffect(() => {
-    const unsubEP = onSnapshot(collection(db, 'elite_partners'), (snap) => {
-      const items: ElitePartner[] = [];
-      snap.forEach((doc) => {
-        items.push({ id: doc.id, ...doc.data() } as ElitePartner);
-      });
-      if (items.length > 0) {
-        setElitePartners(items);
-        localStorage.setItem('local_elite_partners', JSON.stringify(items));
-      } else {
-        setElitePartners(defaultElitePartners);
-        localStorage.setItem('local_elite_partners', JSON.stringify(defaultElitePartners));
-      }
-    }, (err) => {
-      console.warn("Could not load live elite partners snapshot, falling back...", err);
-      const local = localStorage.getItem('local_elite_partners');
-      if (local) setElitePartners(JSON.parse(local));
-    });
-
     const unsubIC = onSnapshot(collection(db, 'international_collabs'), (snap) => {
       const items: InternationalCollab[] = [];
       snap.forEach((doc) => {
@@ -79,13 +60,8 @@ export default function PartnersCollaborations() {
         localStorage.setItem('local_international_collabs', JSON.stringify(items));
       } else {
         setInternationalCollabs(defaultInternationalCollabs);
-        localStorage.setItem('local_international_collabs', JSON.stringify(defaultInternationalCollabs));
       }
-    }, (err) => {
-      console.warn("Could not load live international collabs snapshot, falling back...", err);
-      const local = localStorage.getItem('local_international_collabs');
-      if (local) setInternationalCollabs(JSON.parse(local));
-    });
+    }, () => { /* keep defaults */ });
 
     const unsubDV = onSnapshot(collection(db, 'development_vectors'), (snap) => {
       const items: DevelopmentVector[] = [];
@@ -97,37 +73,12 @@ export default function PartnersCollaborations() {
         localStorage.setItem('local_development_vectors', JSON.stringify(items));
       } else {
         setDevelopmentVectors(defaultDevelopmentVectors);
-        localStorage.setItem('local_development_vectors', JSON.stringify(defaultDevelopmentVectors));
       }
-    }, (err) => {
-      console.warn("Could not load live development vectors snapshot, falling back...", err);
-      const local = localStorage.getItem('local_development_vectors');
-      if (local) setDevelopmentVectors(JSON.parse(local));
-    });
-
-    const unsubML = onSnapshot(collection(db, 'marquee_logos'), (snap) => {
-      const items: MarqueeLogo[] = [];
-      snap.forEach((doc) => {
-        items.push({ id: doc.id, ...doc.data() } as MarqueeLogo);
-      });
-      if (items.length > 0) {
-        setMarqueeLogos(items);
-        localStorage.setItem('local_marquee_logos', JSON.stringify(items));
-      } else {
-        setMarqueeLogos(defaultMarqueeLogos);
-        localStorage.setItem('local_marquee_logos', JSON.stringify(defaultMarqueeLogos));
-      }
-    }, (err) => {
-      console.warn("Could not load live marquee logos snapshot, falling back...", err);
-      const local = localStorage.getItem('local_marquee_logos');
-      if (local) setMarqueeLogos(JSON.parse(local));
-    });
+    }, () => { /* keep defaults */ });
 
     return () => {
-      unsubEP();
       unsubIC();
       unsubDV();
-      unsubML();
     };
   }, []);
 
@@ -135,76 +86,117 @@ export default function PartnersCollaborations() {
     <div className="py-16 bg-white shrink-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
         
-        {/* Section 1: Partners & Clients */}
-        <div id="elite-partners-section" className="space-y-10">
+        {/* Section 1: 64 Official Partners, T5G & Press Logos */}
+        <div id="elite-partners-section" className="space-y-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full inline-block">
-              Chuỗi Giá Trị Đồng Hành
+              Chuỗi Giá Trị Đồng Hành · 64+ Đơn Vị
             </span>
             <h2 className="font-display text-3xl font-extrabold text-gray-900 tracking-tight">
-              Đối Tác - Khách Hàng Tiêu Biểu
+              Đối Tác - Khách Hàng & Báo Chí Đồng Hành
             </h2>
             <p className="font-sans text-gray-500 text-sm leading-relaxed">
-              Trải qua chặng đường cống hiến, AIUNI tự hào nhận được sự tin tưởng và đồng hành chiến lược từ các Cơ quan Nhà nước, Đại học và Tập đoàn lớn.
+              AIUNI đã và đang đồng hành cùng nhiều cơ quan nhà nước, sở ngành, tập đoàn kinh tế, doanh nghiệp, cơ sở giáo dục và cơ quan báo chí trên toàn quốc trong hành trình nâng cao năng lực số và ứng dụng Trí tuệ Nhân tạo.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {elitePartners.map((partner) => {
-              const IconComp = resolveIcon(partner.iconName);
-              return (
+          {/* 6-Tab Category Filter */}
+          <div className="flex flex-wrap justify-center gap-2">
+            {PARTNER_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                  selectedCategory === cat.id
+                    ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-md'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* 5-Column Crisp Official Logo Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {visiblePartners.map((partner) => {
+              const cardContent = (
+                <>
+                  <div className="w-full h-20 flex items-center justify-center p-2 bg-white rounded-xl">
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      loading="lazy"
+                      className="max-h-16 max-w-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <p className="font-sans text-[11px] font-semibold text-gray-700 leading-snug line-clamp-2 text-center">
+                    {partner.name}
+                  </p>
+                </>
+              );
+
+              return partner.articleUrl ? (
+                <a
+                  key={partner.id}
+                  href={partner.articleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Đọc bài báo về AIUNI trên ${partner.name}`}
+                  className="group bg-white rounded-2xl border border-slate-200/90 p-3.5 flex flex-col items-center justify-between gap-2 hover:border-blue-400 hover:shadow-lg transition-all duration-300"
+                >
+                  {cardContent}
+                </a>
+              ) : (
                 <div
                   key={partner.id}
-                  className="bg-[#F9FAFB] rounded-2xl border border-gray-150 p-6 flex flex-col items-center justify-center text-center space-y-3 hover:bg-white hover:border-blue-100 hover:shadow-lg transition-all duration-300"
+                  className="group bg-white rounded-2xl border border-slate-200/90 p-3.5 flex flex-col items-center justify-between gap-2 hover:border-blue-300 hover:shadow-lg transition-all duration-300"
                 >
-                  <div className="p-3 bg-white text-blue-600 border border-gray-100 rounded-xl shadow-xs shrink-0">
-                    <IconComp className="h-6 w-6" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <h3 className="font-display font-black text-sm text-gray-900">
-                      {partner.name}
-                    </h3>
-                    <p className="font-sans text-[10px] text-gray-400 leading-snug">
-                      {partner.desc}
-                    </p>
-                  </div>
+                  {cardContent}
                 </div>
               );
             })}
           </div>
 
-          {/* Continuous Running Horizontal Logo Marquee */}
-          {marqueeLogos.length > 0 && (
-            <div className="space-y-3 pt-6">
-              <h3 className="text-center font-display text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                Đơn vị học viên đồng hành tiêu biểu (Slide chạy ngang liên tục)
-              </h3>
-              <div className="w-full overflow-hidden py-5 bg-[#F8FAFC]/60 border-t border-b border-gray-150/80 relative rounded-2xl">
-                {/* Fade overlays */}
-                <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-                <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
-                
-                <div className="animate-marquee space-x-8 flex items-center pr-8">
-                  {/* Tripled entries to ensure rich seamless scroll without spacing gap */}
-                  {[...marqueeLogos, ...marqueeLogos, ...marqueeLogos].map((logo, index) => (
-                    <div 
-                      key={`${logo.id}-${index}`} 
-                      className="flex items-center space-x-3 shrink-0 py-2.5 px-4 bg-white rounded-xl shadow-sm border border-gray-100 hover:border-blue-200 transition-all duration-300"
-                    >
-                      <img 
-                        src={logo.logoUrl} 
-                        alt={logo.name} 
-                        referrerPolicy="no-referrer"
-                        className="h-8 w-8 object-cover rounded-lg border border-gray-100 shrink-0" 
-                        loading="lazy"
-                      />
-                      <span className="font-display font-bold text-xs tracking-tight text-gray-750">{logo.name}</span>
-                    </div>
-                  ))}
-                </div>
+          {/* Regional Government & Healthcare Training Callout (from ĐỐI TÁC.pdf) */}
+          <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 sm:p-6 text-left space-y-2">
+            <p className="font-sans text-xs sm:text-sm font-bold text-[#1E3A8A]">
+              Ngoài ra, AIUNI cũng đã trực tiếp đào tạo và tư vấn ứng dụng AI cho nhiều cơ quan hành chính sự nghiệp và cán bộ địa phương trên toàn quốc:
+            </p>
+            <ul className="list-disc pl-5 space-y-1 font-sans text-xs sm:text-sm text-slate-600">
+              <li><strong>Ngành Y tế:</strong> Trung tâm Truyền thông – GDSK Trung ương (T5G – Bộ Y tế), Sở Y tế TP. Hồ Chí Minh, Tiền Giang, Kon Tum, Bình Định, Bệnh viện Nhân dân Gia Định...</li>
+              <li><strong>Chính quyền địa phương & Đảng vụ:</strong> Cán bộ các tỉnh, thành phố Hà Giang, Hải Phòng (Cát Hải, Kiến An), Bắc Ninh (Tam Đa), Hà Nội (Ô Diên, Phú Lương), Hà Tĩnh, Ninh Bình, Kon Tum, Quảng Bình...</li>
+            </ul>
+          </div>
+
+          {/* Continuous Running Horizontal Official Logo Marquee */}
+          <div className="space-y-3 pt-4">
+            <h3 className="text-center font-display text-[10px] font-black text-gray-400 uppercase tracking-widest">
+              Đối tác chiến lược & Báo chí tiêu biểu
+            </h3>
+            <div className="w-full overflow-hidden py-5 bg-[#F8FAFC]/80 border-t border-b border-gray-150/80 relative rounded-2xl">
+              <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
+              <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
+              
+              <div className="animate-marquee space-x-6 flex items-center pr-6">
+                {[...MARQUEE_HIGHLIGHT_LOGOS, ...MARQUEE_HIGHLIGHT_LOGOS].map((logo, index) => (
+                  <div
+                    key={`${logo.id}-${index}`}
+                    className="flex items-center justify-center shrink-0 h-14 px-5 bg-white rounded-xl shadow-xs border border-slate-200/80 hover:border-blue-300 transition-all duration-300"
+                    title={logo.name}
+                  >
+                    <img
+                      src={logo.logo}
+                      alt={logo.name}
+                      className="max-h-9 max-w-[115px] w-auto h-auto object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
-          )}
+          </div>
         </div>
 
         {/* Section 2: Hợp Tác Quốc Tế */}
