@@ -46,31 +46,43 @@ export default function EnrollmentModal({ selectedCourse, onClose, onEnrollSucce
     return Object.keys(tempErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
     setIsSubmitting(true);
-    
-    // Simulate API network latency for realistic feel
-    setTimeout(() => {
-      const uniqueCode = `AIUNI-${Math.floor(10000 + Math.random() * 90000)}-2026`;
-      const enrollmentObj = {
-        id: uniqueCode,
-        studentName: name,
-        studentEmail: email,
-        studentPhone: phone,
-        courseId: courseId,
-        courseTitle: currentSelected.title,
-        enrollmentDate: new Date().toLocaleDateString('vi-VN'),
-        status: 'pending',
-        createdAt: new Date().toISOString()
-      };
+    const uniqueCode = `AIUNI-${Math.floor(10000 + Math.random() * 90000)}-2026`;
+    const enrollmentObj = {
+      id: uniqueCode,
+      studentName: name.trim(),
+      studentEmail: email.trim(),
+      studentPhone: phone.trim(),
+      courseId: courseId,
+      courseTitle: currentSelected.title,
+      enrollmentDate: new Date().toLocaleDateString('vi-VN'),
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
 
-      setSubmittedData(enrollmentObj);
-      setIsSubmitting(false);
-      onEnrollSuccess(enrollmentObj);
-    }, 1200);
+    try {
+      await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: enrollmentObj.studentName,
+          email: enrollmentObj.studentEmail,
+          phone: enrollmentObj.studentPhone,
+          org: 'Đăng ký Khóa học AIUNI',
+          topic: enrollmentObj.courseTitle,
+          message: `Mã đăng ký: ${uniqueCode}`,
+          sourcePage: window.location.hostname || 'aiuni.edu.vn'
+        })
+      });
+    } catch { /* fallback to local state */ }
+
+    setSubmittedData(enrollmentObj);
+    setIsSubmitting(false);
+    onEnrollSuccess(enrollmentObj);
   };
 
   const handleCopyCode = (code: string) => {

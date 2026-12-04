@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, User, Mail, Phone, MessageSquare } from 'lucide-react';
 import { COMPANY_INFO } from '../data';
-import { db } from '../firebase';
-import { collection, doc, setDoc } from 'firebase/firestore';
 
 export default function ContactForm() {
   const [name, setName] = useState('');
@@ -10,7 +8,6 @@ export default function ContactForm() {
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   
-  // Handling simulation states
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -36,15 +33,27 @@ export default function ContactForm() {
     };
 
     try {
-      await setDoc(doc(db, 'contacts', submissionId), newContact);
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: newContact.name,
+          email: newContact.email,
+          phone: newContact.phone || newContact.email,
+          org: 'Liên hệ / Hợp tác AIUNI',
+          topic: 'Tư vấn học trình & Hợp tác AIUNI',
+          message: newContact.message,
+          sourcePage: window.location.hostname || 'aiuni.edu.vn'
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       setIsSuccess(true);
       setName('');
       setEmail('');
       setPhone('');
       setMessage('');
     } catch (err: any) {
-      console.warn('Firebase offline, backing up contact submission to localStorage:', err);
-      // Fallback
+      console.warn('API lead error, backing up contact submission to localStorage:', err);
       try {
         const local = localStorage.getItem('local_contacts');
         const list = local ? JSON.parse(local) : [];
@@ -55,7 +64,7 @@ export default function ContactForm() {
         setEmail('');
         setPhone('');
         setMessage('');
-      } catch (backupErr) {
+      } catch {
         setErrorMsg('Không thể lưu thông tin. Vui lòng kiểm tra kết nối mạng.');
       }
     } finally {
