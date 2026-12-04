@@ -260,9 +260,14 @@ function Marker({ dest }: { dest: { current: { dest: number; arrived: boolean; d
   );
 }
 
-/** Sao Thủy: bề mặt đá xám nâu đầy hố va chạm (dùng ảnh Mặt Trăng nhuộm màu đá + quầng sáng nhẹ). */
+/** Sao Thủy: bản đồ thật NASA MESSENGER Enhanced Color 2K từ Wikimedia Commons. */
 function Mercury() {
-  const map = useTexture(A('moon.jpg'));
+  const map = useTexture(A('mercury.jpg'));
+  useEffect(() => {
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    map.needsUpdate = true;
+  }, [map]);
   const ref = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
     if (ref.current) ref.current.rotation.y += dt * 0.025;
@@ -270,39 +275,22 @@ function Mercury() {
   return (
     <group position={MERCURY.pos}>
       <mesh ref={ref}>
-        <sphereGeometry args={[MERCURY.r, 44, 32]} />
-        <meshStandardMaterial map={map} color="#c9b8a4" roughness={0.96} metalness={0.05} />
+        <sphereGeometry args={[MERCURY.r, 48, 36]} />
+        <meshStandardMaterial map={map} roughness={0.92} metalness={0.06} />
       </mesh>
-      <Atmosphere r={MERCURY.r} color="#d6d3d1" opacity={0.1} scale={1.04} />
+      <Atmosphere r={MERCURY.r} color="#93c5fd" opacity={0.12} scale={1.04} />
     </group>
   );
 }
 
-/** Sao Thiên Vương: xanh băng ngọc, trục nghiêng ~98 độ đặc trưng, vành đai băng nghiêng gần thẳng đứng. */
+/** Sao Thiên Vương: bản đồ thật 2K từ Wikimedia Commons, trục nghiêng ~98 độ đặc trưng & vành đai băng. */
 function Uranus() {
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 256;
-    const g = c.getContext('2d')!;
-    const grd = g.createLinearGradient(0, 0, 0, 256);
-    grd.addColorStop(0, '#a5f3fc');
-    grd.addColorStop(0.28, '#67e8f9');
-    grd.addColorStop(0.52, '#38bdf8');
-    grd.addColorStop(0.76, '#67e8f9');
-    grd.addColorStop(1, '#bae6fd');
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 512, 256);
-    for (let y = 0; y < 256; y += 3) {
-      const a = 0.05 + 0.07 * Math.sin(y * 0.16);
-      g.fillStyle = `rgba(224, 242, 254, ${a.toFixed(3)})`;
-      g.fillRect(0, y, 512, 2);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, []);
-  useEffect(() => () => tex.dispose(), [tex]);
+  const map = useTexture(A('uranus.jpg'));
+  useEffect(() => {
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    map.needsUpdate = true;
+  }, [map]);
   const meshRef = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
     if (meshRef.current) meshRef.current.rotation.y += dt * 0.045;
@@ -312,7 +300,7 @@ function Uranus() {
     <group position={URANUS.pos} rotation={[0.15, 0, 1.52]}>
       <mesh ref={meshRef}>
         <sphereGeometry args={[r, 48, 36]} />
-        <meshStandardMaterial map={tex} roughness={0.85} metalness={0} />
+        <meshStandardMaterial map={map} roughness={0.85} metalness={0} />
       </mesh>
       <mesh rotation={[0.22, 0.35, Math.PI / 2 - 0.14]}>
         <ringGeometry args={[r * 1.38, r * 1.88, 96]} />
