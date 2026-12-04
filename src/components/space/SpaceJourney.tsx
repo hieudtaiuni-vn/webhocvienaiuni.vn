@@ -17,73 +17,73 @@ const SpaceScene = lazy(() => import('./SpaceScene'));
 const CHAPTERS = [
   {
     at: 0,
-    kicker: 'HỌC VIỆN AIUNI · DẢI THIÊN HÀ (MILKY WAY)',
-    title: 'Hành trình vào Kỷ nguyên Trí tuệ Nhân tạo',
-    text: 'Cuộn chuột hoặc bấm ↑ để lái tàu con thoi NASA bay xuyên Dải Thiên Hà, qua Mặt Trời, 8 hành tinh, Mặt Trăng, Trái Đất rồi cập bến Trạm AIUNI.',
+    kicker: '',
+    title: '',
+    text: '',
   },
   {
     at: 0.06,
-    kicker: 'DẢI THIÊN HÀ (MILKY WAY) · CHẶNG 01/11',
-    title: 'Khởi hành từ Dải Thiên Hà Tri thức AIUNI',
-    text: 'Học viện đào tạo, nghiên cứu và ứng dụng Trí tuệ nhân tạo tại Việt Nam — kết nối 10K+ học viên và 100+ doanh nghiệp hợp tác.',
+    kicker: 'DẢI THIÊN HÀ',
+    title: 'Khởi hành từ Dải thiên hà tri thức AIUNI',
+    text: 'Học viện đào tạo, nghiên cứu và ứng dụng Trí tuệ nhân tạo tại Việt Nam — Kết nối 10K+ học viên, 1000+ Giảng viên AI và 1000+ doanh nghiệp hợp tác.',
   },
   {
     at: 0.12,
-    kicker: 'MẶT TRỜI (THE SUN) · CHẶNG 02/11',
+    kicker: 'MẶT TRỜI · CHẶNG 01/10',
     title: 'Sứ mệnh Phổ cập AI Toàn dân & AI-First',
     text: 'Tiên phong chương trình đào tạo 1.000 giảng viên GenAI chuyên nghiệp, đồng hành cùng phong trào Bình dân học vụ số quốc gia.',
   },
   {
     at: 0.2,
-    kicker: 'SAO THỦY (MERCURY) · CHẶNG 03/11',
+    kicker: 'SAO THỦY · CHẶNG 02/10',
     title: 'Nhập môn AI & Kỹ nghệ Prompt Thực chiến',
-    text: 'Từ khóa AI Basics miễn phí cho mọi người đến Prompt Engineering chuyên sâu — làm chủ ChatGPT, Claude, Midjourney và AI Agents.',
+    text: 'Từ khóa AI Basics miễn phí cho mọi người đến Prompt Engineering chuyên sâu — làm chủ ChatGPT, Claude, Gemini và AI Agents.',
   },
   {
     at: 0.28,
-    kicker: 'SAO KIM (VENUS) · CHẶNG 04/11',
+    kicker: 'SAO KIM · CHẶNG 03/10',
     title: 'Hội đồng Cố vấn & Giảng viên Hàng đầu',
     text: 'Quy tụ chuyên gia từ Stanford, MIT CSAIL, Vector Institute, Max Planck, AI Singapore cùng các nhà khoa học đầu ngành Việt Nam.',
   },
   {
     at: 0.36,
-    kicker: 'SAO HỎA (MARS) · CHẶNG 05/11',
+    kicker: 'SAO HỎA · CHẶNG 04/10',
     title: 'Ba Quỹ đạo Đào tạo Trọng tâm',
-    text: 'Khối Hành chính công · Khối Giáo dục & STEM · Khối Doanh nghiệp — lộ trình chuẩn hóa từ tư duy số đến tự động hóa quy trình.',
+    text: 'Khối Hành chính công · Khối Giáo dục & STEM · Khối Doanh nghiệp — lộ trình chuẩn hóa từ tư duy AI First đến tự động hóa quy trình.',
   },
   {
     at: 0.45,
-    kicker: 'SAO MỘC (JUPITER) · CHẶNG 06/11',
+    kicker: 'SAO MỘC · CHẶNG 05/10',
     title: 'Hệ thống Khóa học Chuyên sâu & Thực hành',
-    text: 'Từ Machine Learning 101, Deep Learning PyTorch/LoRA đến AI for Business — 95% học viên tốt nghiệp bàn giao sản phẩm chạy thật.',
+    text: 'Từ Machine Learning 101, Deep Learning PyTorch/LoRA đến AI for Business — Học viên tốt nghiệp bàn giao sản phẩm chạy thật.',
   },
   {
     at: 0.54,
-    kicker: 'SAO THỔ (SATURN) · CHẶNG 07/11',
+    kicker: 'SAO THỔ · CHẶNG 06/10',
     title: 'Hệ sinh thái Sản phẩm AIUNI Labs',
     text: 'AI Gate, EduAI, EduAI Kids, LMS tích hợp AI, Kính AI thông minh, Loa phiên dịch đa ngôn ngữ và Chatbot chuyên sâu theo ngành.',
   },
   {
     at: 0.63,
-    kicker: 'SAO THIÊN VƯƠNG (URANUS) · CHẶNG 08/11',
+    kicker: 'SAO THIÊN VƯƠNG · CHẶNG 07/10',
     title: 'Học tập Thực hành — Truy cập Trọn đời',
     text: 'Lấy thực hành làm gốc trên hạ tầng GPU AIUNI; giáo án và video bài giảng cập nhật miễn phí trọn đời với đánh giá 4.9★ hài lòng.',
   },
   {
     at: 0.72,
-    kicker: 'SAO HẢI VƯƠNG (NEPTUNE) · CHẶNG 09/11',
+    kicker: 'SAO HẢI VƯƠNG · CHẶNG 08/10',
     title: 'Mạng lưới Đối tác & Hợp tác Quốc tế',
     text: 'Đồng hành cùng VNPT, Agribank, Vietnam Airlines, CMC, ĐHQGHN, FPT, Phenikaa và hợp tác quốc tế AIUNI × ISODS, Keiser University, CCC.',
   },
   {
     at: 0.81,
-    kicker: 'MẶT TRĂNG (THE MOON) · CHẶNG 10/11',
+    kicker: 'MẶT TRĂNG · CHẶNG 09/10',
     title: 'Truyền thông, Sách trắng & Tri thức AI',
     text: 'Dấu ấn trên VTV1, VTV2, HTV1, Bộ KH&CN, Báo Nhân Dân cùng hệ thống Báo cáo chuyển đổi số AI và Tin tức chuyên sâu AIUNI.',
   },
   {
     at: 0.9,
-    kicker: 'TRÁI ĐẤT (EARTH) · CHẶNG 11/11',
+    kicker: 'TRÁI ĐẤT · CHẶNG 10/10',
     title: 'Đưa Trí tuệ Nhân tạo vào Thực tiễn Việt Nam',
     text: 'Trở về hành tinh xanh — kết nối Viện Đổi mới Sáng tạo Quốc Gia, 25 Lê Thánh Tông, Hà Nội và cộng đồng AI trên khắp cả nước.',
   },
@@ -459,7 +459,6 @@ export default function SpaceJourney() {
         >
           <div className="space-loader-box">
             <div className="space-loader-brand">AIUNI</div>
-            <div className="space-loader-sub">Đang chuẩn bị tàu con thoi</div>
             <div className="space-loader-track">
               <div className="space-loader-bar" style={{ transform: `scaleX(${Math.max(0.04, load.progress / 100)})` }} />
             </div>
@@ -491,16 +490,16 @@ export default function SpaceJourney() {
                 <span>{muted ? 'Tắt tiếng' : 'Âm thanh'}</span>
               </button>
               <button type="button" className="space-skip" onClick={finish}>
-                <span>Bỏ qua, vào trạm</span>
+                <span>Vào trạm</span>
                 <SkipForward className="h-4 w-4" />
               </button>
             </div>
           </div>
 
           <div key={chapter} className={`space-chapter ${chapter === 0 ? 'is-intro' : ''}`}>
-            <span className="space-kicker">{c.kicker}</span>
-            <h2 className="space-title">{c.title}</h2>
-            <p className="space-text">{c.text}</p>
+            {c.kicker && <span className="space-kicker">{c.kicker}</span>}
+            {c.title && <h2 className="space-title">{c.title}</h2>}
+            {c.text && <p className="space-text">{c.text}</p>}
             {chapter === 0 && !atDock && (
               <button
                 type="button"
@@ -513,7 +512,7 @@ export default function SpaceJourney() {
                 }}
               >
                 <Rocket className="h-5 w-5" />
-                <span>Bắt đầu hành trình</span>
+                <span>Start</span>
               </button>
             )}
             {atDock && (
