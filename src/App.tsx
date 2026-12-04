@@ -553,7 +553,14 @@ export default function App() {
       )}
 
       {activeSection === 'partners' && (
-        <Ring3D key="ring-partners" mode="inner" pageLabel="Đối tác & Hợp tác"><PartnersCollaborations /></Ring3D>
+        <Ring3D
+          key="ring-partners"
+          mode="inner"
+          pageLabel="Đối tác & Hợp tác"
+          labels={['Đối tác & Báo chí (64)', 'Hợp tác Quốc tế', 'Định hướng 2026–2030']}
+        >
+          <PartnersCollaborations />
+        </Ring3D>
       )}
 
       {activeSection === 'media' && (

@@ -10,7 +10,6 @@ import {
 import {
   OFFICIAL_AIUNI_PARTNERS,
   PARTNER_CATEGORIES,
-  MARQUEE_HIGHLIGHT_LOGOS,
   PartnerCategory
 } from '../data/partners64';
 
@@ -18,8 +17,6 @@ import {
 function resolveIcon(iconName: string) {
   const IconComp = (Lucide as any)[iconName];
   if (IconComp) return IconComp;
-  
-  // Good default fallbacks based on keyword matches
   if (iconName.toLowerCase().includes('network')) return Lucide.Network;
   if (iconName.toLowerCase().includes('landmark')) return Lucide.Landmark;
   if (iconName.toLowerCase().includes('globe')) return Lucide.Globe;
@@ -28,14 +25,15 @@ function resolveIcon(iconName: string) {
   if (iconName.toLowerCase().includes('compass')) return Lucide.Compass;
   if (iconName.toLowerCase().includes('target')) return Lucide.Target;
   if (iconName.toLowerCase().includes('sparkle')) return Lucide.Sparkles;
-  
   return Lucide.Building;
 }
 
 export default function PartnersCollaborations() {
-  const PAGE_SIZE = 25; // 5x5 logos fitting cleanly in 1 single screen
+  const PAGE_SIZE = 25; // 5x5 logos fitting cleanly inside 1 Ring3D frame
   const [selectedCategory, setSelectedCategory] = useState<'all' | PartnerCategory>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [autoRotate, setAutoRotate] = useState<boolean>(true);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
 
   const [internationalCollabs, setInternationalCollabs] = useState<InternationalCollab[]>(() => {
     const local = localStorage.getItem('local_international_collabs');
@@ -60,6 +58,15 @@ export default function PartnersCollaborations() {
     setSelectedCategory(cat);
     setCurrentPage(1);
   };
+
+  // Auto-rotate smoothly through the 5x5 logo slides every 4.5s (pauses on hover)
+  useEffect(() => {
+    if (!autoRotate || isHovered || totalPages <= 1) return;
+    const timer = window.setInterval(() => {
+      setCurrentPage((prev) => (prev >= totalPages ? 1 : prev + 1));
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [autoRotate, isHovered, totalPages]);
 
   useEffect(() => {
     const unsubIC = onSnapshot(collection(db, 'international_collabs'), (snap) => {
@@ -95,53 +102,62 @@ export default function PartnersCollaborations() {
   }, []);
 
   return (
-    <div className="py-16 bg-white shrink-0">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-        
-        {/* Section 1: 64 Official Partners, T5G & Press Logos */}
-        <div id="elite-partners-section" className="space-y-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full inline-block">
-              Chuỗi Giá Trị Đồng Hành · 64+ Đơn Vị
-            </span>
-            <h2 className="font-display text-3xl font-extrabold text-gray-900 tracking-tight">
-              Đối Tác - Khách Hàng & Báo Chí Đồng Hành
-            </h2>
-            <p className="font-sans text-gray-500 text-sm leading-relaxed">
-              AIUNI đã và đang đồng hành cùng nhiều cơ quan nhà nước, sở ngành, tập đoàn kinh tế, doanh nghiệp, cơ sở giáo dục và cơ quan báo chí trên toàn quốc trong hành trình nâng cao năng lực số và ứng dụng Trí tuệ Nhân tạo.
-            </p>
+    <div className="py-10 bg-white shrink-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+        {/* RING FACE 1: 64 Official Partners, T5G & Press — Auto-Rotating 5x5 Frame */}
+        <div
+          id="elite-partners-section"
+          data-no-split=""
+          className="space-y-4"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          {/* Compact Unified Header + Filter Tabs */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+            <div className="space-y-1 text-left">
+              <span className="text-[11px] font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full inline-block">
+                Chuỗi Giá Trị Đồng Hành · 64+ Đơn Vị
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+                Đối Tác - Khách Hàng & Báo Chí Đồng Hành
+              </h2>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {PARTNER_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleSelectCategory(cat.id)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer border ${
+                    selectedCategory === cat.id
+                      ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-sm'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* 6-Tab Category Filter */}
-          <div className="flex flex-wrap justify-center gap-2">
-            {PARTNER_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleSelectCategory(cat.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-                  selectedCategory === cat.id
-                    ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-md'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* 5x5 Compact Single-Screen Official Logo Board (25 logos / page) */}
-          <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          {/* Auto-Rotating 5x5 Compact Board (fits 100% cleanly inside 1 Ring3D face) */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm space-y-3.5">
+            <div
+              key={`${selectedCategory}-${safePage}`}
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 transition-opacity duration-500"
+            >
               {pagedPartners.map((partner) => {
                 const tileClasses =
-                  'group relative bg-white rounded-md border border-sky-300/80 h-[72px] sm:h-[82px] px-3 py-2 flex items-center justify-center hover:border-[#1E3A8A] hover:shadow-md transition-all duration-200';
+                  'group relative bg-white rounded-md border border-sky-300/80 h-[62px] sm:h-[70px] px-2.5 py-1.5 flex items-center justify-center hover:border-[#1E3A8A] hover:shadow-md transition-all duration-200';
                 const imgEl = (
                   <img
                     src={partner.logo}
                     alt={partner.name}
                     loading="lazy"
-                    className="max-h-[54px] sm:max-h-[62px] max-w-[90%] w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                    className="max-h-[46px] sm:max-h-[54px] max-w-[90%] w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
                   />
                 );
 
@@ -155,7 +171,7 @@ export default function PartnersCollaborations() {
                     className={tileClasses}
                   >
                     {imgEl}
-                    <Lucide.ExternalLink className="h-3 w-3 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5" />
+                    <Lucide.ExternalLink className="h-3 w-3 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity absolute top-1 right-1" />
                   </a>
                 ) : (
                   <div
@@ -169,31 +185,45 @@ export default function PartnersCollaborations() {
               })}
             </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                <p className="font-sans text-xs text-slate-500">
-                  Trang <strong className="text-[#1E3A8A]">{safePage}/{totalPages}</strong> · Hiển thị{' '}
+            {/* Unified Carousel Control Bar (Auto-Rotate + Dots + Prev/Next) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+              <div className="flex items-center gap-2.5 text-xs text-slate-500 font-sans">
+                {totalPages > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setAutoRotate((a) => !a)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] cursor-pointer transition-colors"
+                    title={autoRotate ? 'Tạm dừng tự xoay' : 'Bật tự xoay'}
+                  >
+                    {autoRotate ? <Lucide.Pause className="h-3 w-3" /> : <Lucide.Play className="h-3 w-3" />}
+                    <span>{autoRotate ? (isHovered ? 'Đang xem' : 'Đang tự xoay') : 'Đã tạm dừng'}</span>
+                  </button>
+                )}
+                <span>
+                  Trang <strong className="text-[#1E3A8A]">{safePage}/{totalPages}</strong> ·{' '}
                   <strong>{startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filteredPartners.length)}</strong> / {filteredPartners.length} đơn vị
-                </p>
+                </span>
+              </div>
+
+              {totalPages > 1 && (
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    disabled={safePage <= 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    onClick={() => setCurrentPage((p) => (p <= 1 ? totalPages : p - 1))}
+                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] cursor-pointer transition-colors"
+                    aria-label="Trang trước"
                   >
-                    ← Trang trước
+                    <Lucide.ChevronLeft className="h-4 w-4" />
                   </button>
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
                     <button
                       key={pg}
                       type="button"
                       onClick={() => setCurrentPage(pg)}
-                      className={`w-8 h-8 rounded-lg text-xs font-extrabold transition-all cursor-pointer border ${
+                      className={`h-7 min-w-[28px] px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer border ${
                         pg === safePage
-                          ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-sm'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50 hover:text-[#1E3A8A]'
+                          ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-xs'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-[#1E3A8A]'
                       }`}
                     >
                       {pg}
@@ -201,59 +231,25 @@ export default function PartnersCollaborations() {
                   ))}
                   <button
                     type="button"
-                    disabled={safePage >= totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    onClick={() => setCurrentPage((p) => (p >= totalPages ? 1 : p + 1))}
+                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] cursor-pointer transition-colors"
+                    aria-label="Trang sau"
                   >
-                    Trang sau →
+                    <Lucide.ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Regional Government & Healthcare Training Callout (from ĐỐI TÁC.pdf) */}
-          <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 sm:p-6 text-left space-y-2">
-            <p className="font-sans text-xs sm:text-sm font-bold text-[#1E3A8A]">
-              Ngoài ra, AIUNI cũng đã trực tiếp đào tạo và tư vấn ứng dụng AI cho nhiều cơ quan hành chính sự nghiệp và cán bộ địa phương trên toàn quốc:
-            </p>
-            <ul className="list-disc pl-5 space-y-1 font-sans text-xs sm:text-sm text-slate-600">
-              <li><strong>Ngành Y tế:</strong> Trung tâm Truyền thông – GDSK Trung ương (T5G – Bộ Y tế), Sở Y tế TP. Hồ Chí Minh, Tiền Giang, Kon Tum, Bình Định, Bệnh viện Nhân dân Gia Định...</li>
-              <li><strong>Chính quyền địa phương & Đảng vụ:</strong> Cán bộ các tỉnh, thành phố Hà Giang, Hải Phòng (Cát Hải, Kiến An), Bắc Ninh (Tam Đa), Hà Nội (Ô Diên, Phú Lương), Hà Tĩnh, Ninh Bình, Kon Tum, Quảng Bình...</li>
-            </ul>
-          </div>
-
-          {/* Continuous Running Horizontal Official Logo Marquee */}
-          <div className="space-y-3 pt-4">
-            <h3 className="text-center font-display text-[10px] font-black text-gray-400 uppercase tracking-widest">
-              Đối tác chiến lược & Báo chí tiêu biểu
-            </h3>
-            <div className="w-full overflow-hidden py-5 bg-[#F8FAFC]/80 border-t border-b border-gray-150/80 relative rounded-2xl">
-              <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-              <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
-              
-              <div className="animate-marquee space-x-6 flex items-center pr-6">
-                {[...MARQUEE_HIGHLIGHT_LOGOS, ...MARQUEE_HIGHLIGHT_LOGOS].map((logo, index) => (
-                  <div
-                    key={`${logo.id}-${index}`}
-                    className="flex items-center justify-center shrink-0 h-14 px-5 bg-white rounded-xl shadow-xs border border-slate-200/80 hover:border-blue-300 transition-all duration-300"
-                    title={logo.name}
-                  >
-                    <img
-                      src={logo.logo}
-                      alt={logo.name}
-                      className="max-h-9 max-w-[115px] w-auto h-auto object-contain"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
-              </div>
+              )}
             </div>
           </div>
+
+          {/* Concise 1-Line Regional Note */}
+          <p className="font-sans text-[11px] sm:text-xs text-slate-500 text-center">
+            Ngoài ra, AIUNI trực tiếp đào tạo & tư vấn AI cho <strong>T5G (Bộ Y tế)</strong>, Sở Y tế <strong>TP.HCM, Tiền Giang, Kon Tum, Bình Định</strong> và cán bộ các tỉnh <strong>Hà Giang, Hải Phòng, Bắc Ninh, Hà Nội, Hà Tĩnh, Ninh Bình, Quảng Bình...</strong>
+          </p>
         </div>
 
-        {/* Section 2: Hợp Tác Quốc Tế */}
-        <div id="international-collaborations-section" className="pt-10 border-t border-gray-150 space-y-10">
+        {/* RING FACE 2: Hợp Tác Quốc Tế */}
+        <div id="international-collaborations-section" data-no-split="" className="pt-6 space-y-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="text-xs font-bold text-purple-600 uppercase tracking-widest bg-purple-50 px-3 py-1 rounded-full inline-block">
               Học Thuật Mở Rộng
@@ -306,8 +302,8 @@ export default function PartnersCollaborations() {
           </div>
         </div>
 
-        {/* Section 3: Định Hướng Phát Triển */}
-        <div id="development-vectors-section" className="pt-10 border-t border-gray-150 space-y-10">
+        {/* RING FACE 3: Định Hướng Phát Triển */}
+        <div id="development-vectors-section" data-no-split="" className="pt-6 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1.5">
               <span className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-2.5 py-1 rounded-full">
