@@ -323,86 +323,204 @@ function Uranus() {
   );
 }
 
-/** Mặt Trời: bề mặt hạt lửa rực sáng, 2 lớp hào quang corona, vòng tai lửa plasma nhấp nháy. */
+/** Mặt Trời chuẩn NASA SDO: bề mặt plasma 3D fBM cuộn sôi, vết đen Mặt Trời, limb darkening vật lý và hào quang corona thể tích. */
 function Sun() {
-  const { tex, glow } = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 256;
-    const g = c.getContext('2d')!;
-    const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#ff9f1c');
-    grad.addColorStop(0.5, '#ffd166');
-    grad.addColorStop(1, '#f77f00');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 512, 256);
-    for (let i = 0; i < 1200; i++) {
-      const x = Math.random() * 512;
-      const y = Math.random() * 256;
-      const rad = 2.5 + Math.random() * 14;
-      const hot = Math.random() > 0.38;
-      g.fillStyle = hot ? 'rgba(255, 248, 200, 0.32)' : 'rgba(234, 88, 12, 0.28)';
-      g.beginPath();
-      g.arc(x, y, rad, 0, Math.PI * 2);
-      g.fill();
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
+  const { photoMat, coronaMat, glow } = useMemo(() => {
+    const pMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        varying vec3 vPos;
+        varying vec3 vNormalDir;
+        varying vec3 vViewDir;
+        void main() {
+          vPos = normalize(position);
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormalDir = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform float uTime;
+        varying vec3 vPos;
+        varying vec3 vNormalDir;
+        varying vec3 vViewDir;
+
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+            f.z
+          );
+        }
+
+        float fbm(vec3 p) {
+          float v = 0.0;
+          float a = 0.52;
+          for (int i = 0; i < 5; i++) {
+            v += a * noise(p);
+            p = p * 2.04 + vec3(13.7, -9.2, 5.4);
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          float t = uTime * 0.14;
+          vec3 p = vPos * 4.2;
+          vec3 q = vec3(
+            fbm(p + vec3(t, -t * 0.6, 0.0)),
+            fbm(p + vec3(-t * 0.5, t * 0.8, 3.1)),
+            fbm(p + vec3(0.4, -t * 0.4, t * 0.7))
+          );
+          float plasma = fbm(p * 1.45 + q * 2.15 - vec3(0.0, t * 0.9, 0.0));
+          float fineGranules = fbm(vPos * 15.0 + q * 1.4 + vec3(t * 1.2));
+
+          float spotField = fbm(vPos * 2.4 + vec3(0.0, t * 0.18, 0.0));
+          float sunspot = smoothstep(0.28, 0.16, spotField);
+          float faculae = smoothstep(0.28, 0.36, spotField) * (1.0 - smoothstep(0.36, 0.46, spotField));
+
+          float heat = clamp(plasma * 0.78 + fineGranules * 0.34 + faculae * 0.25 - sunspot * 0.58, 0.0, 1.0);
+
+          vec3 colUmbra  = vec3(0.22, 0.03, 0.005);
+          vec3 colRed    = vec3(0.76, 0.14, 0.01);
+          vec3 colOrange = vec3(1.00, 0.44, 0.05);
+          vec3 colGold   = vec3(1.00, 0.80, 0.28);
+          vec3 colWhite  = vec3(1.00, 0.98, 0.88);
+
+          vec3 col = mix(colUmbra, colRed, smoothstep(0.0, 0.28, heat));
+          col = mix(col, colOrange, smoothstep(0.24, 0.52, heat));
+          col = mix(col, colGold,   smoothstep(0.48, 0.76, heat));
+          col = mix(col, colWhite,  smoothstep(0.74, 0.96, heat));
+
+          float ndv = clamp(dot(normalize(vNormalDir), normalize(vViewDir)), 0.0, 1.0);
+          float limbDark = mix(0.46, 1.12, pow(ndv, 0.52));
+          float chromoRim = pow(1.0 - ndv, 3.2);
+          col = col * limbDark + vec3(1.0, 0.36, 0.06) * chromoRim * (0.85 + plasma * 0.55);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      toneMapped: false,
+      fog: false
+    });
+
+    const cMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        varying vec3 vPos;
+        varying vec3 vNormalDir;
+        varying vec3 vViewDir;
+        void main() {
+          vPos = normalize(position);
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormalDir = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform float uTime;
+        varying vec3 vPos;
+        varying vec3 vNormalDir;
+        varying vec3 vViewDir;
+
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + 0.1);
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+            f.z
+          );
+        }
+
+        void main() {
+          float ndv = clamp(dot(normalize(-vNormalDir), normalize(vViewDir)), 0.0, 1.0);
+          float rim = pow(ndv, 2.8);
+          float t = uTime * 0.25;
+          float rays = noise(vPos * 5.5 + vec3(t, -t * 0.7, t * 0.4)) * 0.6
+                     + noise(vPos * 11.0 - vec3(t * 1.1, t * 0.5, 0.0)) * 0.4;
+          float alpha = rim * (0.42 + rays * 0.48);
+          vec3 col = mix(vec3(1.0, 0.34, 0.04), vec3(1.0, 0.82, 0.42), pow(ndv, 1.8));
+          gl_FragColor = vec4(col, alpha * 0.78);
+        }
+      `,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+      fog: false
+    });
 
     const gc = document.createElement('canvas');
     gc.width = gc.height = 128;
     const gg = gc.getContext('2d')!;
     const grd = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grd.addColorStop(0, 'rgba(255,255,255,1)');
-    grd.addColorStop(0.25, 'rgba(255,236,170,0.75)');
-    grd.addColorStop(0.6, 'rgba(255,170,60,0.22)');
-    grd.addColorStop(1, 'rgba(255,120,20,0)');
+    grd.addColorStop(0, 'rgba(255,250,235,0.95)');
+    grd.addColorStop(0.22, 'rgba(255,220,145,0.62)');
+    grd.addColorStop(0.55, 'rgba(255,140,35,0.18)');
+    grd.addColorStop(1, 'rgba(255,90,10,0)');
     gg.fillStyle = grd;
     gg.fillRect(0, 0, 128, 128);
     const gt = new THREE.CanvasTexture(gc);
     gt.colorSpace = THREE.SRGBColorSpace;
-    return { tex: t, glow: gt };
+    return { photoMat: pMat, coronaMat: cMat, glow: gt };
   }, []);
+
   useEffect(() => () => {
-    tex.dispose();
+    photoMat.dispose();
+    coronaMat.dispose();
     glow.dispose();
-  }, [tex, glow]);
+  }, [photoMat, coronaMat, glow]);
+
   const body = useRef<THREE.Mesh>(null);
   const corona = useRef<THREE.Sprite>(null);
-  const flares = useRef<THREE.Group>(null);
   useFrame((st, dt) => {
     const t = st.clock.elapsedTime;
-    if (body.current) body.current.rotation.y += dt * 0.04;
-    if (corona.current) corona.current.scale.setScalar(SUN.r * (7.8 + Math.sin(t * 1.3) * 0.35));
-    if (flares.current) {
-      flares.current.rotation.z += dt * 0.04;
-      flares.current.children.forEach((f, i) => f.scale.setScalar(1 + Math.sin(t * 1.6 + i * 1.7) * 0.16));
-    }
+    if (body.current) body.current.rotation.y += dt * 0.032;
+    photoMat.uniforms.uTime.value = t;
+    coronaMat.uniforms.uTime.value = t;
+    if (corona.current) corona.current.scale.setScalar(SUN.r * (8.4 + Math.sin(t * 1.1) * 0.3));
   });
+
   const r = SUN.r;
-  const arcs = [0, 1.1, 2.3, 3.4, 4.6, 5.5];
   return (
     <group position={SUN.pos}>
-      <mesh ref={body}>
-        <sphereGeometry args={[r, 40, 30]} />
-        <meshBasicMaterial map={tex} color="#fff3c4" toneMapped={false} fog={false} />
+      <mesh ref={body} material={photoMat}>
+        <sphereGeometry args={[r, 64, 48]} />
       </mesh>
-      <Atmosphere r={r} color="#fbbf24" opacity={0.16} scale={1.12} />
-      <sprite scale={[r * 3.1, r * 3.1, 1]}>
-        <spriteMaterial map={glow} color="#ffe2a0" transparent opacity={0.88} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+      <mesh material={coronaMat}>
+        <sphereGeometry args={[r * 1.46, 48, 36]} />
+      </mesh>
+      <sprite scale={[r * 3.8, r * 3.8, 1]}>
+        <spriteMaterial map={glow} color="#ffdf9e" transparent opacity={0.72} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
       </sprite>
-      <sprite ref={corona} scale={[r * 7.8, r * 7.8, 1]}>
-        <spriteMaterial map={glow} color="#ff9a3c" transparent opacity={0.78} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+      <sprite ref={corona} scale={[r * 8.4, r * 8.4, 1]}>
+        <spriteMaterial map={glow} color="#ff8c2b" transparent opacity={0.52} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
       </sprite>
-      {/* tai lửa: các vòng cung plasma ở rìa */}
-      <group ref={flares}>
-        {arcs.map((a, i) => (
-          <mesh key={i} position={[Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.02, 0]} rotation={[0, 0, a - Math.PI / 2]}>
-            <torusGeometry args={[r * (0.16 + (i % 3) * 0.06), r * 0.024, 8, 28, Math.PI]} />
-            <meshBasicMaterial color={i % 2 ? '#ff7a1a' : '#ffb347'} transparent opacity={0.82} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} />
-          </mesh>
-        ))}
-      </group>
     </group>
   );
 }
