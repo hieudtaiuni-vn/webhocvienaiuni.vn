@@ -33,7 +33,9 @@ function resolveIcon(iconName: string) {
 }
 
 export default function PartnersCollaborations() {
+  const PAGE_SIZE = 25; // 5x5 logos fitting cleanly in 1 single screen
   const [selectedCategory, setSelectedCategory] = useState<'all' | PartnerCategory>('all');
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const [internationalCollabs, setInternationalCollabs] = useState<InternationalCollab[]>(() => {
     const local = localStorage.getItem('local_international_collabs');
@@ -45,9 +47,19 @@ export default function PartnersCollaborations() {
     return local ? JSON.parse(local) : defaultDevelopmentVectors;
   });
 
-  const visiblePartners = selectedCategory === 'all'
+  const filteredPartners = selectedCategory === 'all'
     ? OFFICIAL_AIUNI_PARTNERS
     : OFFICIAL_AIUNI_PARTNERS.filter((p) => p.category === selectedCategory);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPartners.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const pagedPartners = filteredPartners.slice(startIdx, startIdx + PAGE_SIZE);
+
+  const handleSelectCategory = (cat: 'all' | PartnerCategory) => {
+    setSelectedCategory(cat);
+    setCurrentPage(1);
+  };
 
   useEffect(() => {
     const unsubIC = onSnapshot(collection(db, 'international_collabs'), (snap) => {
@@ -106,8 +118,8 @@ export default function PartnersCollaborations() {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                onClick={() => handleSelectCategory(cat.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
                   selectedCategory === cat.id
                     ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-md'
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
@@ -118,45 +130,86 @@ export default function PartnersCollaborations() {
             ))}
           </div>
 
-          {/* 5-Column Crisp Official Logo Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {visiblePartners.map((partner) => {
-              const cardContent = (
-                <>
-                  <div className="w-full h-20 flex items-center justify-center p-2 bg-white rounded-xl">
-                    <img
-                      src={partner.logo}
-                      alt={partner.name}
-                      loading="lazy"
-                      className="max-h-16 max-w-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <p className="font-sans text-[11px] font-semibold text-gray-700 leading-snug line-clamp-2 text-center">
-                    {partner.name}
-                  </p>
-                </>
-              );
+          {/* 5x5 Compact Single-Screen Official Logo Board (25 logos / page) */}
+          <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm space-y-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              {pagedPartners.map((partner) => {
+                const tileClasses =
+                  'group relative bg-white rounded-md border border-sky-300/80 h-[72px] sm:h-[82px] px-3 py-2 flex items-center justify-center hover:border-[#1E3A8A] hover:shadow-md transition-all duration-200';
+                const imgEl = (
+                  <img
+                    src={partner.logo}
+                    alt={partner.name}
+                    loading="lazy"
+                    className="max-h-[54px] sm:max-h-[62px] max-w-[90%] w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                  />
+                );
 
-              return partner.articleUrl ? (
-                <a
-                  key={partner.id}
-                  href={partner.articleUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Đọc bài báo về AIUNI trên ${partner.name}`}
-                  className="group bg-white rounded-2xl border border-slate-200/90 p-3.5 flex flex-col items-center justify-between gap-2 hover:border-blue-400 hover:shadow-lg transition-all duration-300"
-                >
-                  {cardContent}
-                </a>
-              ) : (
-                <div
-                  key={partner.id}
-                  className="group bg-white rounded-2xl border border-slate-200/90 p-3.5 flex flex-col items-center justify-between gap-2 hover:border-blue-300 hover:shadow-lg transition-all duration-300"
-                >
-                  {cardContent}
+                return partner.articleUrl ? (
+                  <a
+                    key={partner.id}
+                    href={partner.articleUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${partner.name} — Bấm để đọc bài viết về AIUNI`}
+                    className={tileClasses}
+                  >
+                    {imgEl}
+                    <Lucide.ExternalLink className="h-3 w-3 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5" />
+                  </a>
+                ) : (
+                  <div
+                    key={partner.id}
+                    title={partner.name}
+                    className={tileClasses}
+                  >
+                    {imgEl}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <p className="font-sans text-xs text-slate-500">
+                  Trang <strong className="text-[#1E3A8A]">{safePage}/{totalPages}</strong> · Hiển thị{' '}
+                  <strong>{startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filteredPartners.length)}</strong> / {filteredPartners.length} đơn vị
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    ← Trang trước
+                  </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                    <button
+                      key={pg}
+                      type="button"
+                      onClick={() => setCurrentPage(pg)}
+                      className={`w-8 h-8 rounded-lg text-xs font-extrabold transition-all cursor-pointer border ${
+                        pg === safePage
+                          ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-sm'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50 hover:text-[#1E3A8A]'
+                      }`}
+                    >
+                      {pg}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#1E3A8A] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    Trang sau →
+                  </button>
                 </div>
-              );
-            })}
+              </div>
+            )}
           </div>
 
           {/* Regional Government & Healthcare Training Callout (from ĐỐI TÁC.pdf) */}
